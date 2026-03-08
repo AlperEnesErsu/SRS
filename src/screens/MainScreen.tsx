@@ -1,11 +1,19 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, Text, KeyboardAvoidingView, Platform, SafeAreaView } from 'react-native';
-import { Input } from '../components/Input';
-import { Button } from '../components/Button';
-import { theme } from '../theme';
+import React, { useState } from "react";
+import {
+    KeyboardAvoidingView,
+    Platform,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+} from "react-native";
+import { Button } from "../components/Button";
+import { Input } from "../components/Input";
+import { theme } from "../theme";
 // import { validateMachineHoursWithGemini } from '../services/gemini';
-import { MachineCounter } from '../models/MachineCounter';
-import { jobOrderService } from '../services/JobOrderService';
+import { MachineCounter } from "../models/MachineCounter";
+import { jobOrderService } from "../services/JobOrderService";
 
 // Örnek bir makine ve sayacı başlangıcı
 const SAMPLE_MACHINE_ID = "MCH-1001";
@@ -20,16 +28,18 @@ const mockCounter = new MachineCounter(
 );
 
 export const MainScreen: React.FC = () => {
-  const [hoursInput, setHoursInput] = useState<string>('');
+  const [hoursInput, setHoursInput] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [errorText, setErrorText] = useState<string | undefined>(undefined);
   const [successText, setSuccessText] = useState<string | undefined>(undefined);
-  const [currentHours, setCurrentHours] = useState<number>(mockCounter.currentHours);
+  const [currentHours, setCurrentHours] = useState<number>(
+    mockCounter.currentHours,
+  );
 
   const handleValidate = () => {
     const newHours = parseFloat(hoursInput);
     if (isNaN(newHours)) {
-      setErrorText('Lütfen geçerli bir sayı giriniz.');
+      setErrorText("Lütfen geçerli bir sayı giriniz.");
       setSuccessText(undefined);
       return;
     }
@@ -48,25 +58,24 @@ export const MainScreen: React.FC = () => {
     // Simulate small delay for UX
     setTimeout(() => {
       setIsLoading(false);
-      setSuccessText('Sayaç başarıyla güncellendi.');
+      setSuccessText("Sayaç başarıyla güncellendi.");
       setCurrentHours(newHours);
       mockCounter.updateHours(newHours);
-      
+
       // FR-PMS-01: Otomatik iş emri kontrolü
       jobOrderService.generateJobsBasedOnHours(SAMPLE_MACHINE_ID, newHours);
-      
-      setHoursInput(''); // Inputu temizle
+
+      setHoursInput(""); // Inputu temizle
     }, 500);
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <KeyboardAvoidingView 
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'} 
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.container}
       >
         <ScrollView contentContainerStyle={styles.scrollContent}>
-          
           <View style={styles.header}>
             <Text style={styles.title}>Makine Bakım Takibi</Text>
             <Text style={styles.subtitle}>Sayaç Güncelleme</Text>
@@ -106,7 +115,6 @@ export const MainScreen: React.FC = () => {
               style={styles.submitButton}
             />
           </View>
-          
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -127,7 +135,7 @@ const styles = StyleSheet.create({
   header: {
     marginTop: theme.spacing.xl,
     marginBottom: theme.spacing.l,
-    alignItems: 'center',
+    alignItems: "center",
   },
   title: {
     ...theme.typography.header,
@@ -145,18 +153,18 @@ const styles = StyleSheet.create({
     ...theme.shadows.medium,
   },
   infoRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     paddingVertical: theme.spacing.xs,
   },
   label: {
     ...theme.typography.body,
-    fontWeight: '600',
+    fontWeight: "600",
     color: theme.colors.textSecondary,
   },
   value: {
     ...theme.typography.body,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   formContext: {
     backgroundColor: theme.colors.card,
@@ -168,7 +176,7 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.l,
   },
   successContainer: {
-    backgroundColor: '#E8F5E9',
+    backgroundColor: "#E8F5E9",
     padding: theme.spacing.s,
     borderRadius: theme.borderRadius,
     marginTop: theme.spacing.s,
@@ -178,6 +186,6 @@ const styles = StyleSheet.create({
   successMessage: {
     ...theme.typography.body,
     color: theme.colors.success,
-    fontWeight: '500',
+    fontWeight: "500",
   },
 });
