@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Technical Manager | Maritime SaaS</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="index.html" class="nav-brand">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+            MaintX Tech
+        </a>
+        <div class="nav-links">
+            <a href="dashboard-tech.html" class="nav-link active">Dashboard</a>
+            <a href="approval.html" class="nav-link">Pending Approvals</a>
+            <a href="upcoming-maintenance.html" class="nav-link">Upcoming Maintenance</a>
+            <a href="fleet-status.html" class="nav-link">Fleet Status</a>
+        </div>
+        <div class="nav-actions">
+            <button class="btn btn-secondary">Admin Dept.</button>
+        </div>
+    </nav>
+
+    <!-- Critical Alert Bar -->
+    <div class="alert-bar">
+        <div class="alert-text">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            CRITICAL: M/V Baltic Sea - Main Engine lube oil level critically low. Action required immediately.
+        </div>
+        <button class="btn btn-secondary" style="min-height: 32px; padding: 0 16px;">View Alert</button>
+    </div>
+
+    <div class="container">
+        <div class="flex justify-between items-center mb-lg">
+            <h1>Fleet Overview</h1>
+            <span class="text-data text-secondary">Last refreshed: 10:45 UTC</span>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-4 mb-lg">
+            <div class="card">
+                <h3 class="text-secondary">Open Requisitions</h3>
+                <p class="text-data" style="font-size: 2rem; color: var(--accent-amber);">14</p>
+            </div>
+            <div class="card">
+                <h3 class="text-secondary">Overdue Jobs</h3>
+                <p class="text-data" style="font-size: 2rem; color: var(--critical-red);">3</p>
+            </div>
+            <div class="card">
+                <h3 class="text-secondary">Vessels at Sea</h3>
+                <p class="text-data" style="font-size: 2rem; color: var(--text-primary);">8 / 12</p>
+            </div>
+            <div class="card">
+                <h3 class="text-secondary">Monthly Budget (USD)</h3>
+                <p class="text-data" style="font-size: 2rem; color: var(--accent-teal);">124,500</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2">
+            <!-- Pending Approvals List -->
+            <div class="card">
+                <div class="flex justify-between items-center mb-lg">
+                    <h2>Pending Approvals</h2>
+                    <a href="approval.html" class="nav-link" style="color: var(--accent-teal);">View All</a>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Req ID</th>
+                                <th>Vessel</th>
+                                <th>Priority</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-data">REQ-2024-089</td>
+                                <td>M/V Pacific</td>
+                                <td><span class="badge badge-pending">High</span></td>
+                                <td><a href="approval.html" class="btn btn-secondary"
+                                        style="min-height: 32px;">Review</a></td>
+                            </tr>
+                            <tr>
+                                <td class="text-data">REQ-2024-088</td>
+                                <td>M/V Atlantic</td>
+                                <td><span class="badge badge-pending"
+                                        style="color:var(--text-secondary); border-color:var(--border-color);">Normal</span>
+                                </td>
+                                <td><a href="approval.html" class="btn btn-secondary"
+                                        style="min-height: 32px;">Review</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Critical Alerts Feed -->
+            <div class="card">
+                <h2>Critical Alerts Feed</h2>
+                <div class="mt-lg">
+                    <div
+                        style="padding: var(--spacing-md); border-left: 4px solid var(--critical-red); background-color: var(--bg-base); margin-bottom: var(--spacing-md); border-radius: 0 var(--border-radius) var(--border-radius) 0;">
+                        <div class="flex justify-between items-center mb-sm">
+                            <strong style="color: var(--text-primary);">M/V Baltic Sea</strong>
+                            <span class="text-data text-secondary">2 hours ago</span>
+                        </div>
+                        <p class="text-secondary">Main Engine lube oil pressure dropped below 2.5 bar.</p>
+                    </div>
+                    <div
+                        style="padding: var(--spacing-md); border-left: 4px solid var(--accent-amber); background-color: var(--bg-base); margin-bottom: var(--spacing-md); border-radius: 0 var(--border-radius) var(--border-radius) 0;">
+                        <div class="flex justify-between items-center mb-sm">
+                            <strong style="color: var(--text-primary);">M/V Ocean Explorer</strong>
+                            <span class="text-data text-secondary">5 hours ago</span>
+                        </div>
+                        <p class="text-secondary">Certificate "Load Line Exemption" expiring in 30 days.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

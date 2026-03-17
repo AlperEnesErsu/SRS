@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fleet Status | Maritime SaaS</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .vessel-card {
+            padding: var(--spacing-lg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            background-color: var(--bg-surface);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: var(--accent-teal);
+        }
+
+        .status-indicator.warning {
+            background-color: var(--accent-amber);
+        }
+
+        .status-indicator.critical {
+            background-color: var(--critical-red);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="index.html" class="nav-brand">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+            MaintX Tech
+        </a>
+        <div class="nav-links">
+            <a href="dashboard-tech.html" class="nav-link">Dashboard</a>
+            <a href="approval.html" class="nav-link">Pending Approvals</a>
+            <a href="upcoming-maintenance.html" class="nav-link">Upcoming Maintenance</a>
+            <a href="fleet-status.html" class="nav-link active">Fleet Status</a>
+        </div>
+        <div class="nav-actions">
+            <button class="btn btn-secondary">Admin Dept.</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="flex justify-between items-center mb-lg">
+            <h1>Live Fleet Status</h1>
+            <div class="flex items-center gap-sm text-secondary">
+                <span class="status-indicator"></span> All Systems Operational
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2">
+
+            <!-- Vessel 1 -->
+            <div class="vessel-card">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-sm">
+                        <span class="status-indicator warning"></span>
+                        <h2 style="margin: 0;">M/V Baltic Sea</h2>
+                    </div>
+                    <span class="badge badge-offline">Synced 2h ago</span>
+                </div>
+
+                <div class="grid grid-cols-2 mt-sm" style="gap: var(--spacing-sm);">
+                    <div>
+                        <p class="text-secondary" style="font-size: 0.8rem; text-transform: uppercase;">Location</p>
+                        <p class="text-primary font-weight-bold">North Sea (En route Antwerp)</p>
+                    </div>
+                    <div>
+                        <p class="text-secondary" style="font-size: 0.8rem; text-transform: uppercase;">Next Port ETA
+                        </p>
+                        <p class="text-data text-primary">2026-03-22 08:00 UTC</p>
+                    </div>
+                </div>
+
+                <div class="mt-sm pt-sm" style="border-top: 1px solid var(--border-color);">
+                    <p class="text-secondary" style="font-size: 0.8rem; text-transform: uppercase; margin-bottom: 4px;">
+                        Active Alerts</p>
+                    <div class="flex items-center gap-sm">
+                        <span class="badge badge-overdue">1 Critical</span>
+                        <span class="badge badge-pending">3 Warning</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-secondary mt-sm" style="width: 100%;">View Vessel Profile</button>
+            </div>
+
+            <!-- Vessel 2 -->
+            <div class="vessel-card">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-sm">
+                        <span class="status-indicator"></span>
+                        <h2 style="margin: 0;">M/V Pacific</h2>
+                    </div>
+                    <span class="badge badge-offline"
+                        style="color:var(--accent-teal); border-color:rgba(20, 184, 166, 0.5); background:rgba(20, 184, 166, 0.1);">Live
+                        Sync</span>
+                </div>
+
+                <div class="grid grid-cols-2 mt-sm" style="gap: var(--spacing-sm);">
+                    <div>
+                        <p class="text-secondary" style="font-size: 0.8rem; text-transform: uppercase;">Location</p>
+                        <p class="text-primary font-weight-bold">At Berth (Rotterdam)</p>
+                    </div>
+                    <div>
+                        <p class="text-secondary" style="font-size: 0.8rem; text-transform: uppercase;">Next Port ETA
+                        </p>
+                        <p class="text-data text-primary">-</p>
+                    </div>
+                </div>
+
+                <div class="mt-sm pt-sm" style="border-top: 1px solid var(--border-color);">
+                    <p class="text-secondary" style="font-size: 0.8rem; text-transform: uppercase; margin-bottom: 4px;">
+                        Active Alerts</p>
+                    <div class="flex items-center gap-sm">
+                        <span class="badge badge-pending">1 Warning</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-secondary mt-sm" style="width: 100%;">View Vessel Profile</button>
+            </div>
+
+            <!-- Vessel 3 -->
+            <div class="vessel-card">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-sm">
+                        <span class="status-indicator"></span>
+                        <h2 style="margin: 0;">M/V Atlantic</h2>
+                    </div>
+                    <span class="badge badge-offline">Synced 12h ago</span>
+                </div>
+
+                <div class="grid grid-cols-2 mt-sm" style="gap: var(--spacing-sm);">
+                    <div>
+                        <p class="text-secondary" style="font-size: 0.8rem; text-transform: uppercase;">Location</p>
+                        <p class="text-primary font-weight-bold">Atlantic Ocean</p>
+                    </div>
+                    <div>
+                        <p class="text-secondary" style="font-size: 0.8rem; text-transform: uppercase;">Next Port ETA
+                        </p>
+                        <p class="text-data text-primary">2026-04-01 12:00 UTC</p>
+                    </div>
+                </div>
+
+                <div class="mt-sm pt-sm" style="border-top: 1px solid var(--border-color);">
+                    <p class="text-secondary" style="font-size: 0.8rem; text-transform: uppercase; margin-bottom: 4px;">
+                        Active Alerts</p>
+                    <p class="text-secondary" style="font-size: 0.875rem;">No active alerts.</p>
+                </div>
+
+                <button class="btn btn-secondary mt-sm" style="width: 100%;">View Vessel Profile</button>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+
+</html>

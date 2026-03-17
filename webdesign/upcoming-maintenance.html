@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upcoming Maintenance | Maritime SaaS</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="index.html" class="nav-brand">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+            MaintX Tech
+        </a>
+        <div class="nav-links">
+            <a href="dashboard-tech.html" class="nav-link">Dashboard</a>
+            <a href="approval.html" class="nav-link">Pending Approvals</a>
+            <a href="upcoming-maintenance.html" class="nav-link active">Upcoming Maintenance</a>
+            <a href="fleet-status.html" class="nav-link">Fleet Status</a>
+        </div>
+        <div class="nav-actions">
+            <button class="btn btn-secondary">Admin Dept.</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="flex justify-between items-center mb-lg">
+            <h1>Fleet Maintenance Schedule</h1>
+            <div class="flex gap-md">
+                <select class="form-control" style="min-width: 200px;">
+                    <option>All Vessels</option>
+                    <option>M/V Baltic Sea</option>
+                    <option>M/V Pacific</option>
+                </select>
+                <button class="btn btn-primary">Export Schedule</button>
+            </div>
+        </div>
+
+        <!-- Upcoming Jobs List -->
+        <div class="card">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Vessel</th>
+                            <th>Job Code</th>
+                            <th>Equipment</th>
+                            <th>Due Date / Hrs</th>
+                            <th>Risk Level</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>M/V Baltic Sea</strong></td>
+                            <td class="text-data">ME-500-01</td>
+                            <td>Main Engine Lube Oil Purifier Overhaul</td>
+                            <td class="text-data text-secondary">In 12 Hrs</td>
+                            <td><span class="badge badge-overdue">Critical</span></td>
+                            <td><button class="btn btn-secondary" style="min-height: 32px; padding: 0 16px;">View
+                                    Details</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>M/V Pacific</strong></td>
+                            <td class="text-data">AE-2000-03</td>
+                            <td>Auxiliary Engine #2 Decarbonization</td>
+                            <td class="text-data text-secondary">In 5 Days</td>
+                            <td><span class="badge badge-pending"
+                                    style="color:var(--text-secondary); border-color:var(--border-color);">Normal</span>
+                            </td>
+                            <td><button class="btn btn-secondary" style="min-height: 32px; padding: 0 16px;">View
+                                    Details</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>M/V Atlantic</strong></td>
+                            <td class="text-data">DG-1000-01</td>
+                            <td>Emergency Generator Load Test</td>
+                            <td class="text-data text-secondary">2026-03-20</td>
+                            <td><span class="badge badge-pending">High</span></td>
+                            <td><button class="btn btn-secondary" style="min-height: 32px; padding: 0 16px;">View
+                                    Details</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>M/V Baltic Sea</strong></td>
+                            <td class="text-data">FWG-250-02</td>
+                            <td>Fresh Water Generator Chemical Cleaning</td>
+                            <td class="text-data text-secondary">In 45 Hrs</td>
+                            <td><span class="badge badge-pending"
+                                    style="color:var(--text-secondary); border-color:var(--border-color);">Normal</span>
+                            </td>
+                            <td><button class="btn btn-secondary" style="min-height: 32px; padding: 0 16px;">View
+                                    Details</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

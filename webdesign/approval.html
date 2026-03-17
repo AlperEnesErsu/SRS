@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Requisition Approval | Maritime SaaS</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="flex items-center gap-md">
+            <a href="dashboard-tech.html" class="btn btn-secondary" style="min-height: 32px; padding: 0 16px;">&larr;
+                Back to Dashboard</a>
+            <span class="text-secondary text-data">REQ-2024-089</span>
+        </div>
+        <div class="nav-actions flex items-center gap-md">
+            <span class="badge badge-pending flex items-center gap-sm">
+                Pending Review
+            </span>
+            <span class="text-secondary text-data" style="font-size: 0.75rem;">Delta Sync: 2 mins ago</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="grid grid-cols-3">
+
+            <!-- Requisition Details -->
+            <div class="card" style="grid-column: span 2;">
+                <div class="flex justify-between items-center mb-lg">
+                    <div>
+                        <h1>Purchase Requisition</h1>
+                        <p class="text-secondary">Submitted by: Capt. J. Smith &bull; M/V Pacific &bull; <span
+                                class="text-data">2026-03-16</span></p>
+                    </div>
+                    <span class="badge badge-pending" style="font-size: 1rem; padding: 8px 16px;">HIGH PRIORITY</span>
+                </div>
+
+                <div class="mt-lg mb-lg">
+                    <h3 class="text-secondary">Justification:</h3>
+                    <p class="text-primary"
+                        style="padding: var(--spacing-md); background-color: var(--bg-base); border-radius: var(--border-radius); border: 1px solid var(--border-color);">
+                        "Main engine lube oil purifiers require complete overhaul. Spares depleted during last rough
+                        weather transit. Required before next port (Rotterdam)."
+                    </p>
+                </div>
+
+                <div class="table-container mt-lg">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item No.</th>
+                                <th>Part Description</th>
+                                <th>Quantity</th>
+                                <th>Est. Cost (USD)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-data">P-440-12</td>
+                                <td>Purifier Bowl Assembly</td>
+                                <td class="text-data">2 PCS</td>
+                                <td class="text-data">4,500.00</td>
+                            </tr>
+                            <tr>
+                                <td class="text-data">O-RING-Set</td>
+                                <td>Viton O-Ring Kit</td>
+                                <td class="text-data">5 KITS</td>
+                                <td class="text-data">320.00</td>
+                            </tr>
+                            <tr>
+                                <td class="text-data">B-880-99</td>
+                                <td>Drive Belt Set</td>
+                                <td class="text-data">4 SETS</td>
+                                <td class="text-data">840.00</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="3" style="text-align: right; color: var(--text-primary);">Total Estimate:
+                                </th>
+                                <th class="text-data" style="color: var(--accent-amber); font-size: 1.1rem;">$5,660.00
+                                </th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Approval Actions Area -->
+            <div class="card" style="height: fit-content;">
+                <h2>Action Panel</h2>
+                <p class="text-secondary mb-lg">Review the request and take action. 2-click process.</p>
+
+                <div class="flex" style="flex-direction: column; gap: var(--spacing-md);">
+                    <!-- 1st Click: Select Action, 2nd Click: Confirm -->
+                    <button class="btn btn-primary"
+                        onclick="alert('Request Approved. Notifying vessel.'); window.location.href='dashboard-tech.html';"
+                        style="width: 100%; justify-content: center; height: 64px; font-size: 1.25rem;">
+                        Approve Request
+                    </button>
+
+                    <button class="btn btn-secondary" style="width: 100%; justify-content: center;">
+                        Request Clarification
+                    </button>
+
+                    <button class="btn btn-critical" onclick="window.location.href='dashboard-tech.html';"
+                        style="width: 100%; justify-content: center;">
+                        Reject Request
+                    </button>
+                </div>
+
+                <div class="mt-lg pt-lg" style="border-top: 1px solid var(--border-color);">
+                    <h3 class="text-secondary mb-sm">Delivery Port</h3>
+                    <select class="form-control mb-lg">
+                        <option>Rotterdam (ETA: 2026-03-24)</option>
+                        <option>Hamburg (ETA: 2026-03-28)</option>
+                    </select>
+                    <label class="form-label">Internal Notes (Optional)</label>
+                    <textarea class="form-control" rows="3" placeholder="Add note for purchasing dept..."></textarea>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+
+</html>

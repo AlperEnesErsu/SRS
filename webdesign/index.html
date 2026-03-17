@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MaintX | Maritime ERP</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: radial-gradient(circle at center, #151E2E 0%, #0B1320 100%);
+    }
+
+    .launchpad-card {
+      background-color: rgba(21, 30, 46, 0.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: var(--spacing-xl);
+      text-align: center;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .role-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--spacing-md);
+      padding: var(--spacing-xl);
+      background-color: var(--bg-base);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      text-decoration: none;
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+
+    .role-btn:hover {
+      border-color: var(--accent-teal);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgba(20, 184, 166, 0.1);
+    }
+
+    .role-icon {
+      color: var(--accent-teal);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="launchpad-card">
+    <div class="flex items-center justify-center gap-sm mb-lg">
+      <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" class="role-icon">
+        <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+      </svg>
+      <h1 style="margin: 0; font-size: 2rem;">MaintX</h1>
+    </div>
+
+    <p class="text-secondary mb-xl">Select your role to access the prototype</p>
+
+    <div class="grid grid-cols-2">
+      <a href="dashboard-tech.html" class="role-btn">
+        <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" class="role-icon mb-sm">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+        <span style="font-weight: 600; font-size: 1.1rem;">Technical Manager</span>
+        <span class="text-secondary" style="font-size: 0.875rem;">Office Dashboard</span>
+      </a>
+
+      <a href="dashboard-captain.html" class="role-btn">
+        <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" class="role-icon mb-sm">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+        <span style="font-weight: 600; font-size: 1.1rem;">Vessel Captain</span>
+        <span class="text-secondary" style="font-size: 0.875rem;">Ship Dashboard</span>
+      </a>
+    </div>
+  </div>
+
+</body>
+
+</html>

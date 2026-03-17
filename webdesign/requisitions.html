@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Requisitions | Maritime SaaS</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="index.html" class="nav-brand">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+            MaintX Ship
+        </a>
+        <div class="nav-links">
+            <a href="dashboard-captain.html" class="nav-link">Dashboard</a>
+            <a href="maintenance-form.html" class="nav-link">Maintenance Board</a>
+            <a href="requisitions.html" class="nav-link active">Requisitions</a>
+            <a href="certificates.html" class="nav-link">Certificates</a>
+        </div>
+        <div class="nav-actions flex items-center gap-md">
+            <!-- Offline Sync Indicator -->
+            <span class="badge badge-offline flex items-center gap-sm">
+                <svg fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
+                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                </svg>
+                Synced 3 hours ago
+            </span>
+            <button class="btn btn-secondary">Sync Now</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="flex justify-between items-center mb-lg">
+            <h1>My Requisitions</h1>
+            <button class="btn btn-primary">Create New Requisition</button>
+        </div>
+
+        <div class="card">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Req Code</th>
+                            <th>Department</th>
+                            <th>Date Submitted</th>
+                            <th>Status</th>
+                            <th>Office Decision</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="text-data">REQ-2024-089</td>
+                            <td>Engine Room</td>
+                            <td class="text-data text-secondary">2026-03-16</td>
+                            <td><span class="badge badge-pending">In Review (Office)</span></td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td class="text-data">REQ-2024-075</td>
+                            <td>Deck Dept.</td>
+                            <td class="text-data text-secondary">2026-02-10</td>
+                            <td><span class="badge badge-completed">Approved</span></td>
+                            <td><span class="text-primary" style="color: var(--accent-teal);">Dispatched to
+                                    Rotterdam</span></td>
+                        </tr>
+                        <tr>
+                            <td class="text-data">REQ-2024-060</td>
+                            <td>Galley / Provisions</td>
+                            <td class="text-data text-secondary">2026-01-22</td>
+                            <td><span class="badge badge-overdue">Rejected</span></td>
+                            <td><span class="text-secondary">Budget Exceeded</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

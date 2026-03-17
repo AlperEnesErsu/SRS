@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificates | Maritime SaaS</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="index.html" class="nav-brand">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+            MaintX Ship
+        </a>
+        <div class="nav-links">
+            <a href="dashboard-captain.html" class="nav-link">Dashboard</a>
+            <a href="maintenance-form.html" class="nav-link">Maintenance Board</a>
+            <a href="requisitions.html" class="nav-link">Requisitions</a>
+            <a href="certificates.html" class="nav-link active">Certificates</a>
+        </div>
+        <div class="nav-actions flex items-center gap-md">
+            <span class="badge badge-offline flex items-center gap-sm">
+                <svg fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
+                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                </svg>
+                Synced 3 hours ago
+            </span>
+            <button class="btn btn-secondary">Sync Now</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="flex justify-between items-center mb-lg">
+            <h1>Vessel Certificates</h1>
+            <div class="flex gap-md">
+                <input type="text" class="form-control" placeholder="Search a Certificate" style="min-width: 250px;">
+                <button class="btn btn-primary">Upload Renewal</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2">
+            <div class="card">
+                <h2>Expiring Soon (<span class="text-data text-secondary">30 Days</span>)</h2>
+                <div class="mt-lg">
+                    <div style="padding: var(--spacing-md); border-bottom: 1px solid var(--border-color);">
+                        <div class="flex justify-between items-center mb-sm">
+                            <strong style="color: var(--text-primary);">Safe Manning Document</strong>
+                            <span class="badge badge-overdue">Expired</span>
+                        </div>
+                        <p class="text-secondary text-data">Exp. 2026-03-15</p>
+                        <div class="mt-sm"><a href="#" class="nav-link text-primary"
+                                style="min-height: auto; text-decoration: underline;">Download PDF</a></div>
+                    </div>
+                    <div style="padding: var(--spacing-md); border-bottom: 1px solid var(--border-color);">
+                        <div class="flex justify-between items-center mb-sm">
+                            <strong style="color: var(--text-primary);">Load Line Exemption</strong>
+                            <span class="badge badge-pending">30 Days</span>
+                        </div>
+                        <p class="text-secondary text-data">Exp. 2026-04-16</p>
+                        <div class="mt-sm"><a href="#" class="nav-link text-primary"
+                                style="min-height: auto; text-decoration: underline;">Download PDF</a></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Valid Certificates</h2>
+                <div class="mt-lg">
+                    <div style="padding: var(--spacing-md); border-bottom: 1px solid var(--border-color);">
+                        <div class="flex justify-between items-center mb-sm">
+                            <strong style="color: var(--text-primary);">Safety Equipment Certificate</strong>
+                            <span class="badge badge-completed">Valid</span>
+                        </div>
+                        <p class="text-secondary text-data">Exp. 2028-09-10</p>
+                    </div>
+                    <div style="padding: var(--spacing-md); border-bottom: 1px solid var(--border-color);">
+                        <div class="flex justify-between items-center mb-sm">
+                            <strong style="color: var(--text-primary);">Tonnage Certificate</strong>
+                            <span class="badge badge-completed">Valid</span>
+                        </div>
+                        <p class="text-secondary text-data">Permanent</p>
+                    </div>
+                    <div style="padding: var(--spacing-md); border-bottom: 1px solid var(--border-color);">
+                        <div class="flex justify-between items-center mb-sm">
+                            <strong style="color: var(--text-primary);">Oil Pollution Prevention (IOPP)</strong>
+                            <span class="badge badge-completed">Valid</span>
+                        </div>
+                        <p class="text-secondary text-data">Exp. 2027-11-20</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
