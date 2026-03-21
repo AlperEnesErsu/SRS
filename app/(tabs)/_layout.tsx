@@ -30,6 +30,39 @@ export default function TabLayout() {
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="briefcase.fill" color={color} />,
         }}
       />
+      <Tabs.Screen
+        name="inventory/index"
+        options={{
+          title: 'Stok',
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="shippingbox.fill" color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="inventory/[id]"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="inventory/requisitions"
+        options={{
+          title: 'Talepler',
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="procurement/index"
+        options={{
+          title: 'Satın Alma',
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="cart.fill" color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="procurement/[id]"
+        options={{
+          href: null,
+        }}
+      />
     </Tabs>
   );
 }
