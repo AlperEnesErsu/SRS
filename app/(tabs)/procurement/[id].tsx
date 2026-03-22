@@ -1,163 +1,146 @@
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, Platform, Alert, ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useRequisitionStore } from '@/src/store/requisitionStore';
-import { procurementFlow } from '@/src/services/procurementFlow';
-import { Colors } from '@/constants/theme';
+import { useInventoryStore, RequisitionStatus } from '@/src/store/inventoryStore';
+import { theme } from '@/src/theme';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { USER_ROLE } from '@/constants/roles';
 
-export default function OrderDetailsScreen() {
+export default function ProcurementDetailScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const router = useRouter();
-    const requisitions = useRequisitionStore(state => state.requisitions);
-    const updateStatus = useRequisitionStore(state => state.updateStatus);
-    const updateSyncStatus = useRequisitionStore(state => state.updateSyncStatus);
 
-    const order = requisitions.find(r => r.id === id);
+    const { requisitions, updateRequisitionStatus, receiveOrder } = useInventoryStore();
+    const requisition = requisitions.find(r => r.id === id);
 
-    if (!order) {
+    if (!requisition) {
         return (
-            <View style={styles.center}>
-                <Text>Sipariş bulunamadı.</Text>
-            </View>
+            <SafeAreaView style={styles.container}>
+                <View style={styles.header}>
+                    <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+                        <IconSymbol name="chevron.left" size={24} color={theme.colors.primary} />
+                        <Text style={styles.backText}>Geri</Text>
+                    </TouchableOpacity>
+                </View>
+                <Text style={styles.errorText}>Talep bulunamadı.</Text>
+            </SafeAreaView>
         );
     }
 
-    const handleUpdateStatus = () => {
-        try {
-            const updatedReq = procurementFlow.advanceStatus(order, USER_ROLE);
-            if (updatedReq.status !== order.status) {
-                updateStatus(updatedReq.id, updatedReq.status, updatedReq.approvedBy);
-                updateSyncStatus(updatedReq.id, 'PENDING_SYNC');
-                Alert.alert('Başarılı', `Sipariş durumu güncellendi: ${updatedReq.status}`);
-            } else {
-                Alert.alert('Bilgi', 'Durum zaten son aşamada.');
-            }
-        } catch (error: any) {
-            Alert.alert('Hata', error.message);
-        }
-    };
-
-    const steps = [
-        { key: 'DRAFT', label: 'Taslak' },
-        { key: 'PENDING_APPROVAL', label: 'Onay Bekliyor' },
-        { key: 'APPROVED', label: 'Onaylandı' },
-        { key: 'ORDER_PLACED', label: 'Sipariş Verildi' },
-        { key: 'SHIPPED', label: 'Kargoya Verildi' },
-        { key: 'DELIVERED', label: 'Teslim Edildi' }
+    const steps: { status: RequisitionStatus; label: string; action: string }[] = [
+        { status: 'DRAFT', label: 'Taslak', action: 'Onaya Gönder' },
+        { status: 'APPROVED', label: 'Onaylandı', action: 'Siparişi Ver' },
+        { status: 'ORDER_PLACED', label: 'Sipariş Geçildi', action: 'Kargoya Verildi İşaretle' },
+        { status: 'SHIPPED', label: 'Kargoda', action: 'Teslim Al ve Stoka Ekle' },
+        { status: 'DELIVERED', label: 'Teslim Alındı', action: '' },
     ];
 
-    const currentIndex = steps.findIndex(s => s.key === order.status);
+    const currentStepIndex = steps.findIndex(s => s.status === requisition.status);
+    const isCompleted = currentStepIndex === steps.length - 1;
+
+    const handleNextStep = () => {
+        if (isCompleted) return;
+
+        const nextStep = steps[currentStepIndex + 1];
+
+        Alert.alert(
+            "Durum Güncelleme",
+            `Talebi '${nextStep.label}' aşamasına geçirmek istiyor musunuz?`,
+            [
+                { text: "İptal", style: "cancel" },
+                {
+                    text: "Evet, İlerlet",
+                    onPress: () => {
+                        if (nextStep.status === 'DELIVERED') {
+                            receiveOrder(requisition.id);
+                            Alert.alert('Başarılı', 'Ürünler stoka eklendi!');
+                            router.back();
+                        } else {
+                            updateRequisitionStatus(requisition.id, nextStep.status);
+                        }
+                    }
+                }
+            ]
+        );
+    };
 
     return (
-        <ScrollView style={styles.container}>
-            {order.syncStatus === 'PENDING_SYNC' && (
-                <View style={styles.syncBanner}>
-                    <IconSymbol name="wifi.slash" size={16} color="#92400e" />
-                    <Text style={styles.syncText}>Bu güncelleme senkronize edilmeyi bekliyor (Cihaz çevrimdışı).</Text>
-                </View>
-            )}
-
+        <SafeAreaView style={styles.container}>
             <View style={styles.header}>
-                <Text style={styles.partName}>{order.partName}</Text>
-                <Text style={styles.partNumber}>PN: {order.partNumber} • {order.quantity} Adet</Text>
+                <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+                    <IconSymbol name="chevron.left" size={24} color={theme.colors.primary} />
+                    <Text style={styles.backText}>Geri Dön</Text>
+                </TouchableOpacity>
             </View>
 
-            <View style={styles.card}>
-                <Text style={styles.cardTitle}>Sipariş Durumu</Text>
-                <View style={styles.timeline}>
-                    {steps.map((step, index) => {
-                        const isCompleted = index < currentIndex;
-                        const isActive = index === currentIndex;
+            <ScrollView contentContainerStyle={styles.content}>
+                <View style={styles.card}>
+                    <Text style={styles.reqId}>{requisition.id}</Text>
+                    <Text style={styles.title}>{requisition.partName}</Text>
+                    <View style={styles.detailRow}>
+                        <Text style={styles.label}>İstenen Miktar:</Text>
+                        <Text style={styles.value}>{requisition.quantityRequested} Adet</Text>
+                    </View>
+                    <View style={styles.detailRow}>
+                        <Text style={styles.label}>Oluşturulma:</Text>
+                        <Text style={styles.value}>{new Date(requisition.createdAt).toLocaleString()}</Text>
+                    </View>
+                    <View style={styles.detailRow}>
+                        <Text style={styles.label}>Son Güncelleme:</Text>
+                        <Text style={styles.value}>{new Date(requisition.updatedAt).toLocaleString()}</Text>
+                    </View>
+                </View>
 
+                <Text style={styles.sectionTitle}>İlerleme Durumu</Text>
+                <View style={styles.progressContainer}>
+                    {steps.map((step, index) => {
+                        const isPassed = index <= currentStepIndex;
+                        const isCurrent = index === currentStepIndex;
                         return (
-                            <View key={step.key} style={styles.timelineStep}>
-                                <View style={styles.timelineIconContainer}>
-                                    {index < steps.length - 1 && (
-                                        <View style={[styles.timelineLine, (isCompleted) && styles.timelineLineActive]} />
-                                    )}
-                                    <View style={[
-                                        styles.timelineDot,
-                                        isCompleted && styles.timelineDotCompleted,
-                                        isActive && styles.timelineDotActive
-                                    ]}>
-                                        {isCompleted && <IconSymbol name="checkmark" size={12} color="#fff" />}
-                                        {isActive && <IconSymbol name="clock.fill" size={12} color="#fff" />}
-                                    </View>
-                                </View>
-                                <Text style={[
-                                    styles.timelineText,
-                                    isCompleted && styles.timelineTextCompleted,
-                                    isActive && styles.timelineTextActive
-                                ]}>
+                            <View key={step.status} style={styles.stepRow}>
+                                <View style={[styles.dot, isPassed && styles.dotPassed, isCurrent && styles.dotCurrent]} />
+                                <Text style={[styles.stepText, isPassed && styles.stepTextPassed, isCurrent && styles.stepTextCurrent]}>
                                     {step.label}
                                 </Text>
                             </View>
                         );
                     })}
+                    {/* Timeline Line */}
+                    <View style={styles.timelineLine} />
                 </View>
 
-                <TouchableOpacity style={styles.updateBtn} onPress={handleUpdateStatus}>
-                    <Text style={styles.updateBtnText}>Durumu İlerlet</Text>
-                </TouchableOpacity>
-                <Text style={styles.roleInfo}>Mevcut Rol: {USER_ROLE}</Text>
-            </View>
-
-            <View style={styles.card}>
-                <Text style={styles.cardTitle}>Kargo & Tedarik Bilgileri</Text>
-
-                <View style={styles.infoRow}>
-                    <Text style={styles.infoLabel}>Tedarikçi:</Text>
-                    <Text style={styles.infoValue}>{order.supplier || 'Belirlenmedi'}</Text>
-                </View>
-                <View style={styles.infoRow}>
-                    <Text style={styles.infoLabel}>Kargo Firması:</Text>
-                    <Text style={styles.infoValue}>{order.carrier || 'Belirlenmedi'}</Text>
-                </View>
-                <View style={styles.infoRow}>
-                    <Text style={styles.infoLabel}>Takip No:</Text>
-                    <Text style={styles.infoValue}>{order.trackingNumber || 'Yok'}</Text>
-                </View>
-                <View style={styles.infoRow}>
-                    <Text style={styles.infoLabel}>Son Konum:</Text>
-                    <Text style={styles.infoValue}>{order.lastLocation || '-'}</Text>
-                </View>
-                <View style={styles.infoRow}>
-                    <Text style={styles.infoLabel}>Tahmini Teslimat:</Text>
-                    <Text style={styles.infoValue}>
-                        {order.estimatedDelivery ? new Date(order.estimatedDelivery).toLocaleDateString() : 'Bilinmiyor'}
-                    </Text>
-                </View>
-            </View>
-        </ScrollView>
+                {!isCompleted && (
+                    <TouchableOpacity style={styles.actionBtn} onPress={handleNextStep}>
+                        <Text style={styles.actionBtnText}>{steps[currentStepIndex].action}</Text>
+                    </TouchableOpacity>
+                )}
+            </ScrollView>
+        </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: Colors.light.background },
-    center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-    syncBanner: { flexDirection: 'row', backgroundColor: '#fef3c7', padding: 12, alignItems: 'center', justifyContent: 'center', gap: 8 },
-    syncText: { color: '#92400e', fontSize: 13, fontWeight: '500' },
-    header: { padding: 20, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#f3f4f6' },
-    partName: { fontSize: 24, fontWeight: 'bold', color: '#111827' },
-    partNumber: { fontSize: 16, color: '#6b7280', marginTop: 4 },
-    card: { backgroundColor: '#fff', margin: 16, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: '#e5e7eb' },
-    cardTitle: { fontSize: 18, fontWeight: '600', color: '#111827', marginBottom: 16 },
-    timeline: { paddingLeft: 8, marginBottom: 24 },
-    timelineStep: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 20 },
-    timelineIconContainer: { alignItems: 'center', marginRight: 16, width: 24 },
-    timelineLine: { position: 'absolute', top: 24, bottom: -20, width: 2, backgroundColor: '#e5e7eb', left: 11 },
-    timelineLineActive: { backgroundColor: '#10b981' },
-    timelineDot: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#e5e7eb', justifyContent: 'center', alignItems: 'center', zIndex: 1 },
-    timelineDotCompleted: { backgroundColor: '#10b981' },
-    timelineDotActive: { backgroundColor: Colors.light.tint },
-    timelineText: { fontSize: 15, color: '#9ca3af', marginTop: 2 },
-    timelineTextCompleted: { color: '#111827', fontWeight: '500' },
-    timelineTextActive: { color: Colors.light.tint, fontWeight: 'bold' },
-    updateBtn: { backgroundColor: Colors.light.tint, paddingVertical: 12, borderRadius: 8, alignItems: 'center' },
-    updateBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
-    roleInfo: { textAlign: 'center', marginTop: 8, fontSize: 12, color: '#6b7280' },
-    infoRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#f3f4f6' },
-    infoLabel: { fontSize: 14, color: '#6b7280' },
-    infoValue: { fontSize: 14, fontWeight: '500', color: '#111827' }
+    container: { flex: 1, backgroundColor: theme.colors.background },
+    header: { padding: theme.spacing.m, paddingTop: Platform.OS === 'android' ? 40 : theme.spacing.m, backgroundColor: theme.colors.card, borderBottomWidth: 1, borderBottomColor: '#eee' },
+    backBtn: { flexDirection: 'row', alignItems: 'center' },
+    backText: { color: theme.colors.primary, fontSize: 16, fontWeight: '600', marginLeft: 4 },
+    errorText: { textAlign: 'center', marginTop: 50, color: theme.colors.textSecondary },
+    content: { padding: theme.spacing.m },
+    card: { backgroundColor: theme.colors.card, borderRadius: 12, padding: theme.spacing.m, marginBottom: theme.spacing.xl, ...theme.shadows.medium },
+    reqId: { fontSize: 14, color: theme.colors.textSecondary, marginBottom: 4 },
+    title: { fontSize: 20, fontWeight: 'bold', color: theme.colors.text, marginBottom: 16 },
+    detailRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#f5f5f5' },
+    label: { color: theme.colors.textSecondary, fontWeight: '500' },
+    value: { fontWeight: '600', color: theme.colors.text },
+    sectionTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 16, color: theme.colors.text },
+    progressContainer: { backgroundColor: theme.colors.card, padding: theme.spacing.m, borderRadius: 12, marginBottom: 24, paddingLeft: 30, position: 'relative' },
+    stepRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 20, zIndex: 2 },
+    dot: { width: 14, height: 14, borderRadius: 7, backgroundColor: '#ddd', marginRight: 12, borderWidth: 2, borderColor: '#fff' },
+    dotPassed: { backgroundColor: theme.colors.success },
+    dotCurrent: { backgroundColor: theme.colors.primary, width: 18, height: 18, borderRadius: 9, marginLeft: -2, marginRight: 10 },
+    stepText: { fontSize: 15, color: '#999' },
+    stepTextPassed: { color: theme.colors.text, fontWeight: '500' },
+    stepTextCurrent: { color: theme.colors.primary, fontWeight: 'bold', fontSize: 16 },
+    timelineLine: { position: 'absolute', left: 36, top: 20, bottom: 40, width: 2, backgroundColor: '#eee', zIndex: 1 },
+    actionBtn: { backgroundColor: theme.colors.primary, padding: 16, borderRadius: 12, alignItems: 'center', ...theme.shadows.medium },
+    actionBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' }
 });

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigation } from "expo-router";
 import {
   View,
   StyleSheet,
@@ -7,6 +8,8 @@ import {
   SafeAreaView,
   TouchableOpacity,
   Alert,
+  BackHandler,
+  Platform,
 } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { theme } from "../theme";
@@ -17,6 +20,7 @@ import { JobOrder } from "../models/JobOrder";
 import { JobCompletionScreen } from "./JobCompletionScreen";
 
 export const MachineJobsScreen: React.FC = () => {
+  const navigation = useNavigation();
   const [scannedMachineId, setScannedMachineId] = useState<string>("");
   const [machineIdInput, setMachineIdInput] = useState<string>("MCH-1001");
   const [openJobs, setOpenJobs] = useState<JobOrder[]>([]);
@@ -71,6 +75,37 @@ export const MachineJobsScreen: React.FC = () => {
       );
     }
   }, []);
+
+  // Geri tuşu (Hardware Back Button) ve Tarayıcı Geri (Web) yakalama
+  useEffect(() => {
+    const handleBackPress = () => {
+      if (isScannerActive) {
+        setIsScannerActive(false);
+        return true;
+      }
+      if (selectedJobId) {
+        setSelectedJobId(null);
+        return true;
+      }
+      return false;
+    };
+
+    const subscription = BackHandler.addEventListener("hardwareBackPress", handleBackPress);
+
+    // Web tarayıcısı geri tuşunu veya React Navigation pop olaylarını engellemek için:
+    const unsubscribeNav = navigation.addListener('beforeRemove', (e) => {
+      if (isScannerActive || selectedJobId) {
+        e.preventDefault();
+        if (isScannerActive) setIsScannerActive(false);
+        if (selectedJobId) setSelectedJobId(null);
+      }
+    });
+
+    return () => {
+      subscription.remove();
+      unsubscribeNav();
+    };
+  }, [isScannerActive, selectedJobId, navigation]);
 
   // Nếu bir iş seçildiyse JobCompletion modal/ekranını göster
   if (selectedJobId) {

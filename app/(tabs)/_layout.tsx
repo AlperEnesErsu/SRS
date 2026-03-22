@@ -48,19 +48,6 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="inventory/[id]"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="inventory/requisitions"
-        options={{
-          title: 'Talepler',
-          href: null,
-        }}
-      />
-      <Tabs.Screen
         name="procurement/index"
         options={{
           title: 'Satın Alma',
@@ -71,6 +58,7 @@ export default function TabLayout() {
         name="procurement/[id]"
         options={{
           href: null,
+          title: 'Sipariş Detayı'
         }}
       />
     </Tabs>

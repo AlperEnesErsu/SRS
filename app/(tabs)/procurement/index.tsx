@@ -1,36 +1,33 @@
-import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import React from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, SafeAreaView, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useRequisitionStore } from '@/src/store/requisitionStore';
-import { Colors } from '@/constants/theme';
+import { useInventoryStore, Requisition } from '@/src/store/inventoryStore';
+import { theme } from '@/src/theme';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Requisition } from '@/src/types/procurement.types';
-import OfflineBanner from '@/components/OfflineBanner';
 
 export default function ProcurementScreen() {
     const router = useRouter();
-    const requisitions = useRequisitionStore(state => state.requisitions);
-
-    const activeOrders = requisitions.filter(req =>
-        ['APPROVED', 'ORDER_PLACED', 'SHIPPED', 'DELIVERED'].includes(req.status)
-    );
-
-    const getStatusIcon = (status: string) => {
-        switch (status) {
-            case 'APPROVED': return 'checkmark.circle.fill';
-            case 'ORDER_PLACED': return 'cart.fill';
-            case 'SHIPPED': return 'shippingbox.fill';
-            case 'DELIVERED': return 'house.fill';
-            default: return 'circle';
-        }
-    };
+    const requisitions = useInventoryStore(state => state.requisitions);
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'APPROVED': return '#10b981';
-            case 'ORDER_PLACED': return '#3b82f6';
-            case 'SHIPPED': return '#6366f1';
-            case 'DELIVERED': return '#8b5cf6';
-            default: return '#9ca3af';
+            case 'DRAFT': return '#6b7280';
+            case 'APPROVED': return '#3b82f6';
+            case 'ORDER_PLACED': return '#f59e0b';
+            case 'SHIPPED': return '#8b5cf6';
+            case 'DELIVERED': return '#10b981';
+            default: return '#000';
+        }
+    };
+
+    const getStatusText = (status: string) => {
+        switch (status) {
+            case 'DRAFT': return 'Taslak';
+            case 'APPROVED': return 'Onaylandı';
+            case 'ORDER_PLACED': return 'Sipariş Geçildi';
+            case 'SHIPPED': return 'Kargoda';
+            case 'DELIVERED': return 'Teslim Alındı';
+            default: return status;
         }
     };
 
@@ -40,59 +37,51 @@ export default function ProcurementScreen() {
             onPress={() => router.push(`/procurement/${item.id}` as any)}
         >
             <View style={styles.cardHeader}>
-                <View style={{ flex: 1 }}>
-                    <Text style={styles.partName}>{item.partName}</Text>
-                    <Text style={styles.partNumber}>PN: {item.partNumber} • {item.quantity} Adet</Text>
+                <Text style={styles.reqId}>{item.id}</Text>
+                <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '20' }]}>
+                    <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>{getStatusText(item.status)}</Text>
                 </View>
-                <IconSymbol name="chevron.right" size={20} color="#9ca3af" />
             </View>
 
-            <View style={styles.statusContainer}>
-                <IconSymbol name={getStatusIcon(item.status)} size={20} color={getStatusColor(item.status)} />
-                <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>
-                    {item.status.replace('_', ' ')}
-                </Text>
+            <Text style={styles.partName}>{item.partName}</Text>
+            <Text style={styles.qty}>İstenen Miktar: {item.quantityRequested} Adet</Text>
+
+            <View style={styles.footer}>
+                <Text style={styles.date}>Oluşturulma: {new Date(item.createdAt).toLocaleDateString()}</Text>
+                <IconSymbol name="chevron.right" size={20} color={theme.colors.textSecondary} />
             </View>
-
-            {item.supplier && (
-                <Text style={styles.supplierText}>Tedarikçi: {item.supplier}</Text>
-            )}
-
-            {item.estimatedDelivery && (
-                <Text style={styles.dateText}>
-                    Tahmini Teslimat: {new Date(item.estimatedDelivery).toLocaleDateString()}
-                </Text>
-            )}
         </TouchableOpacity>
     );
 
     return (
-        <View style={styles.container}>
-            <OfflineBanner />
+        <SafeAreaView style={styles.container}>
             <View style={styles.header}>
-                <Text style={styles.title}>Aktif Siparişler</Text>
+                <Text style={styles.title}>Satın Alma Takibi</Text>
             </View>
+
             <FlatList
-                data={activeOrders}
+                data={requisitions}
                 keyExtractor={item => item.id}
                 renderItem={renderItem}
                 contentContainerStyle={styles.list}
+                ListEmptyComponent={<Text style={{ textAlign: 'center', marginTop: 50 }}>Aktif satın alma talebi yok.</Text>}
             />
-        </View>
+        </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: Colors.light.background },
-    header: { padding: 16, paddingTop: 60, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#f3f4f6' },
-    title: { fontSize: 24, fontWeight: 'bold', color: '#111827' },
-    list: { padding: 16, gap: 12 },
-    card: { backgroundColor: '#fff', borderRadius: 12, padding: 16, borderWidth: 1, borderColor: '#e5e7eb', elevation: 2, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2 },
-    cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-    partName: { fontSize: 18, fontWeight: 'bold', color: '#111827' },
-    partNumber: { fontSize: 14, color: '#6b7280', marginTop: 2 },
-    statusContainer: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8, backgroundColor: '#f9fafb', padding: 8, borderRadius: 8 },
-    statusText: { fontWeight: '600', fontSize: 14 },
-    supplierText: { fontSize: 14, color: '#4b5563', marginBottom: 4 },
-    dateText: { fontSize: 13, color: '#6b7280' }
+    container: { flex: 1, backgroundColor: theme.colors.background },
+    header: { padding: theme.spacing.m, paddingTop: Platform.OS === 'android' ? 40 : theme.spacing.m },
+    title: { ...theme.typography.header, color: theme.colors.primaryDark },
+    list: { padding: theme.spacing.m, paddingBottom: 100 },
+    card: { backgroundColor: theme.colors.card, borderRadius: 12, padding: theme.spacing.m, marginBottom: theme.spacing.m, ...theme.shadows.medium },
+    cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+    reqId: { fontWeight: 'bold', color: theme.colors.primary },
+    statusBadge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 },
+    statusText: { fontSize: 12, fontWeight: '700' },
+    partName: { fontSize: 16, fontWeight: '600', marginBottom: 4 },
+    qty: { fontSize: 13, color: theme.colors.textSecondary, marginBottom: 12 },
+    footer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#eee', paddingTop: 10 },
+    date: { fontSize: 12, color: theme.colors.textSecondary }
 });
