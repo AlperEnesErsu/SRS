@@ -6,7 +6,6 @@ import {
   ActivityIndicator,
   ViewStyle,
   TextStyle,
-  Animated,
 } from 'react-native';
 import { theme } from '../theme';
 
@@ -29,22 +28,6 @@ export const Button: React.FC<ButtonProps> = ({
   style,
   textStyle,
 }) => {
-  const scaleValue = React.useRef(new Animated.Value(1)).current;
-
-  const handlePressIn = () => {
-    Animated.spring(scaleValue, {
-      toValue: 0.95,
-      useNativeDriver: true,
-    }).start();
-  };
-
-  const handlePressOut = () => {
-    Animated.spring(scaleValue, {
-      toValue: 1,
-      useNativeDriver: true,
-    }).start();
-  };
-
   const getBackgroundColor = () => {
     if (disabled) return theme.colors.border;
     switch (variant) {
@@ -66,29 +49,25 @@ export const Button: React.FC<ButtonProps> = ({
   };
 
   return (
-    <Animated.View style={{ transform: [{ scale: scaleValue }] }}>
-      <TouchableOpacity
-        onPress={onPress}
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-        disabled={disabled || isLoading}
-        activeOpacity={0.8}
-        style={[
-          styles.container,
-          { backgroundColor: getBackgroundColor() },
-          variant === 'secondary' && styles.secondaryBorder,
-          style,
-        ]}
-      >
-        {isLoading ? (
-          <ActivityIndicator color={getTextColor()} />
-        ) : (
-          <Text style={[styles.text, { color: getTextColor() }, textStyle]}>
-            {title}
-          </Text>
-        )}
-      </TouchableOpacity>
-    </Animated.View>
+    <TouchableOpacity
+      onPress={onPress}
+      disabled={disabled || isLoading}
+      activeOpacity={0.8}
+      style={[
+        styles.container,
+        { backgroundColor: getBackgroundColor() },
+        variant === 'secondary' && styles.secondaryBorder,
+        style,
+      ]}
+    >
+      {isLoading ? (
+        <ActivityIndicator color={getTextColor()} />
+      ) : (
+        <Text style={[styles.text, { color: getTextColor() }, textStyle]}>
+          {title}
+        </Text>
+      )}
+    </TouchableOpacity>
   );
 };
 

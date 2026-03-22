@@ -1,50 +1,41 @@
-# Welcome to your Expo app 👋
+# MaintX - Industrial Maintenance & Maritime ERP Suite
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Bu proje, denizcilik ve endüstriyel bakım yönetim sistemleri (PMS) için tasarlanmış kapsamlı, mobil ve web uyumlu bir **React Native (Expo Router)** uygulamasıdır. Gelişmiş durum yönetimi (Zustand) ve platformlar arası UI/UX (Gesture Handler root entegrasyonları) stabilizasyonları ile geliştirilmiştir.
 
-## Get started
+## 🚀 Proje Geliştirme Özeti ve Öne Çıkan Özellikler
 
-1. Install dependencies
+Uygulamanın mimarisi modüler bir yaklaşımla, ölçeklenebilir ve stabil bir şekilde iki ana aşamada (Module 1 & Module 2) tamamlanmıştır:
 
-   ```bash
-   npm install
-   ```
+### 🛠️ Modül 1: Akıllı Bakım & İş Emri Yönetimi (Smart Maintenance)
+Bu modül, makine çalışma saatlerini okuma ve otomatik iş emirleri oluşturma süreçlerini yönetir.
+- **Makine Sayacı (Machine Counters) Validasyonu**: Kullanıcının girdiği saat verileri, bir önceki sayaç verilerinden küçük olamayacak şekilde valide edilir. 
+- **Platform Bağımsız QR Barkod Okuyucu**: `expo-camera` entegrasyonu ile fiziksel barkod okuma sağlanmıştır. Mobil (Kamera) ve Tarayıcı (Simülasyon) senaryoları hatasız ayrıştırılmıştır.
+- **Otomatik İş Emri (Job Order) Tetikleyicileri**: Belirli bakım süresi (veya tarihi) geçen makineler sisteme tanımlandığında otomatik iş emirleri üretilir.
+- **Hardware Back Interception**: Android "Geri (Back)" tuşu veya Web "Tarayıcı Geri" butonu (`beforeRemove` & `BackHandler`) ile kamera gibi modalların sekmeleri (tabs) bozmadan güvenle kapatılması mimariye işlenmiştir.
 
-2. Start the app
+### 📦 Modül 2: Envanter & Satın Alma Yönetimi (Inventory & Procurement)
+Bu modül, parçaların stok durumunu, kritik stok uyarılarını ve satın alma döngüsünü (Procurement Lifecycle) pürüzsüz bir şekilde işler.
+- **Merkezi Durum Yönetimi (Centralized Store)**: `Zustand` kullanılarak `inventoryStore` oluşturulmuştur. Stok sayıları ve Siparişler (Requisitions) prop drilling olmadan global olarak yönetilir.
+- **Dinamik Stok Uyarıları (Low Stock Alerts)**: Minimum stok (`minQuantity`) seviyesinin altına inen ürünler arayüzde dinamik olarak "Kritik" (Kırmızı) işaretlenir.
+- **Satın Alma Akışı (Procurement Pipeline)**: Kritik ürünler tek tuşla "Satın Alma Talebi"ne dönüştürülür. Siparişler "Taslak -> Onaylandı -> Sipariş Verildi -> Kargoda -> Teslim Alındı" döngüsünden geçer.
+- **Stok Otomasyonu**: Sipariş edilen bir ürün "Teslim Alındı" (Delivered) olarak işaretlendiği anda, `Zustand` aksiyonu ile o ürünün miktarı ana stoklara **otomatik senkronize** edilir.
 
-   ```bash
-   npx expo start
-   ```
+### 🐞 Çözülen Kritik Mimari Sorunlar
+1. **Web Touch (Gesture) Sorunu**: React Navigation Tabs ve React Native Web'in bilinen "tıklanmama/donma" problemi, uygulamanın kök (root) dizininin `<GestureHandlerRootView>` ile sarılmasıyla küresel olarak onarılmıştır.
+2. **Animasyon Çakışmaları**: Özel form butonlarındaki `Animated.View` scaling özelliklerinin Web tarayıcılarında click event`lerini (onPress) iptal etme (swallow) sorunu saptanmış ve arayüz tepkileri %100 istikrarlı hale getirilmiştir.
+3. **Senkronizasyon (Offline Sync) Problemleri**: Modül 2'deki veritabanı yorucu gecikmeler, tamamen in-memory çalışan ve anında UI tepkisi veren temiz bir State metodolojisiyle (Clean UI) yeniden yazılmıştır.
 
-In the output, you'll find options to open the app in a
+## 💻 Kurulum ve Çalıştırma
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Projenin paketlerini yükleyip çalıştırmak için:
 
 ```bash
-npm run reset-project
+npm install
+npx expo start -c
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+- **Web üzerinde test için:** Tarayıcı açıldıktan sonra sayfayı yenileyerek deneyimleyebilirsiniz.
+- **Mobil test için (Tavsiye edilen):** Telefonunuzda Expo Go ile konsoldaki QR kodunu okutarak uygulamanın gerçek kamera ve haptic tepkimelerini test edebilirsiniz.
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+---
+*Geliştirme notu: Mimari; modern bir SaaS ERP örneği olarak hızlı tepki veren (instant feedback) yetenekler etrafında, Expo'nun getirdiği en güncel Navigation prensipleri (expo-router) kullanılarak kurgulanmıştır.*
