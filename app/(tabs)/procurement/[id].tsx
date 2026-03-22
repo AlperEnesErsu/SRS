@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, Platform, Alert, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Pressable, SafeAreaView, Platform, Alert, ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useInventoryStore, RequisitionStatus } from '@/src/store/inventoryStore';
 import { theme } from '@/src/theme';
@@ -16,10 +16,10 @@ export default function ProcurementDetailScreen() {
         return (
             <SafeAreaView style={styles.container}>
                 <View style={styles.header}>
-                    <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+                    <Pressable onPress={() => router.back()} style={styles.backBtn}>
                         <IconSymbol name="chevron.left" size={24} color={theme.colors.primary} />
                         <Text style={styles.backText}>Geri</Text>
-                    </TouchableOpacity>
+                    </Pressable>
                 </View>
                 <Text style={styles.errorText}>Talep bulunamadı.</Text>
             </SafeAreaView>
@@ -66,10 +66,10 @@ export default function ProcurementDetailScreen() {
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+                <Pressable onPress={() => router.back()} style={styles.backBtn}>
                     <IconSymbol name="chevron.left" size={24} color={theme.colors.primary} />
                     <Text style={styles.backText}>Geri Dön</Text>
-                </TouchableOpacity>
+                </Pressable>
             </View>
 
             <ScrollView contentContainerStyle={styles.content}>
@@ -109,9 +109,9 @@ export default function ProcurementDetailScreen() {
                 </View>
 
                 {!isCompleted && (
-                    <TouchableOpacity style={styles.actionBtn} onPress={handleNextStep}>
+                    <Pressable style={[styles.actionBtn, Platform.OS === 'web' && { cursor: 'pointer' } as any]} onPress={handleNextStep}>
                         <Text style={styles.actionBtnText}>{steps[currentStepIndex].action}</Text>
-                    </TouchableOpacity>
+                    </Pressable>
                 )}
             </ScrollView>
         </SafeAreaView>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { Platform,  View, Text, StyleSheet, ScrollView, Pressable, Alert  } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { mockInventory } from '@/src/data/mockInventory';
@@ -88,9 +88,9 @@ export default function PartDetailsScreen() {
                 <View style={styles.stockSection}>
                     <Text style={styles.sectionTitle}>Stok Yönetimi</Text>
                     <View style={styles.stockControls}>
-                        <TouchableOpacity style={styles.stockButton} onPress={() => updateQuantity(-1)}>
+                        <Pressable style={[styles.stockButton, Platform.OS === 'web' && { cursor: 'pointer' } as any]} onPress={() => updateQuantity(-1)}>
                             <IconSymbol name="minus" size={24} color={Colors.light.tint} />
-                        </TouchableOpacity>
+                        </Pressable>
 
                         <View style={styles.quantityDisplay}>
                             <Text style={[styles.currentQuantity, isCritical && { color: Colors.light.error }]}>
@@ -99,19 +99,19 @@ export default function PartDetailsScreen() {
                             <Text style={styles.quantityLabel}>Mevcut Stok</Text>
                         </View>
 
-                        <TouchableOpacity style={styles.stockButton} onPress={() => updateQuantity(1)}>
+                        <Pressable style={[styles.stockButton, Platform.OS === 'web' && { cursor: 'pointer' } as any]} onPress={() => updateQuantity(1)}>
                             <IconSymbol name="plus" size={24} color={Colors.light.tint} />
-                        </TouchableOpacity>
+                        </Pressable>
                     </View>
                 </View>
 
-                <TouchableOpacity
-                    style={styles.requisitionButton}
+                <Pressable
+                    style={[styles.requisitionButton, Platform.OS === 'web' && { cursor: 'pointer' } as any]}
                     onPress={() => Alert.alert('Bilgi', 'Requisition oluşturma özelliği hazır değil.')}
                 >
                     <IconSymbol name="cart.fill.badge.plus" size={20} color="#fff" />
                     <Text style={styles.requisitionButtonText}>Requisition Oluştur</Text>
-                </TouchableOpacity>
+                </Pressable>
             </View>
         </ScrollView>
     );

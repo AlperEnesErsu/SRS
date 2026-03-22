@@ -1,5 +1,5 @@
-import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
-import { useState } from 'react';
+import { Platform,  View, Text, StyleSheet, FlatList, Pressable  } from 'react-native';
+import { useState, useCallback } from 'react';
 import { useRequisitionStore } from '@/src/store/requisitionStore';
 import { Requisition, RequisitionStatus } from '@/src/types/procurement.types';
 import { Colors } from '@/constants/theme';
@@ -33,7 +33,7 @@ export default function RequisitionsScreen() {
         updateStatus(id, 'PENDING_APPROVAL');
     };
 
-    const renderItem = ({ item }: { item: Requisition }) => {
+    const renderItem = useCallback(({ item }: { item: Requisition }) => {
         return (
             <View style={styles.card}>
                 <View style={styles.cardHeader}>
@@ -49,21 +49,21 @@ export default function RequisitionsScreen() {
 
                 <View style={styles.actions}>
                     {item.status === 'DRAFT' && (
-                        <TouchableOpacity style={styles.primaryBtn} onPress={() => handleSendApproval(item.id)}>
+                        <Pressable style={[styles.primaryBtn, Platform.OS === 'web' && { cursor: 'pointer' } as any]} onPress={() => handleSendApproval(item.id)}>
                             <Text style={styles.btnText}>Onaya Gönder</Text>
-                        </TouchableOpacity>
+                        </Pressable>
                     )}
 
                     {isChief && item.status === 'PENDING_APPROVAL' && (
                         <>
-                            <TouchableOpacity style={styles.approveBtn} onPress={() => handleApprove(item.id)}>
+                            <Pressable style={[styles.approveBtn, Platform.OS === 'web' && { cursor: 'pointer' } as any]} onPress={() => handleApprove(item.id)}>
                                 <IconSymbol name="checkmark" size={16} color="#fff" />
                                 <Text style={styles.btnText}>Onayla</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity style={styles.rejectBtn} onPress={() => handleReject(item.id)}>
+                            </Pressable>
+                            <Pressable style={[styles.rejectBtn, Platform.OS === 'web' && { cursor: 'pointer' } as any]} onPress={() => handleReject(item.id)}>
                                 <IconSymbol name="xmark" size={16} color="#fff" />
                                 <Text style={styles.btnText}>Reddet</Text>
-                            </TouchableOpacity>
+                            </Pressable>
                         </>
                     )}
                 </View>
@@ -76,29 +76,29 @@ export default function RequisitionsScreen() {
                 )}
             </View>
         );
-    };
+    }, [activeTab, requisitions, isChief]);
 
     return (
         <View style={styles.container}>
             <View style={styles.tabs}>
-                <TouchableOpacity
-                    style={[styles.tab, activeTab === 'PENDING' && styles.activeTab]}
+                <Pressable
+                    style={[[styles.tab, activeTab === 'PENDING' && styles.activeTab], Platform.OS === 'web' && { cursor: 'pointer' } as any]}
                     onPress={() => setActiveTab('PENDING')}
                 >
                     <Text style={[styles.tabText, activeTab === 'PENDING' && styles.activeTabText]}>Bekleyen</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                    style={[styles.tab, activeTab === 'APPROVED' && styles.activeTab]}
+                </Pressable>
+                <Pressable
+                    style={[[styles.tab, activeTab === 'APPROVED' && styles.activeTab], Platform.OS === 'web' && { cursor: 'pointer' } as any]}
                     onPress={() => setActiveTab('APPROVED')}
                 >
                     <Text style={[styles.tabText, activeTab === 'APPROVED' && styles.activeTabText]}>Onaylananlar</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                    style={[styles.tab, activeTab === 'REJECTED' && styles.activeTab]}
+                </Pressable>
+                <Pressable
+                    style={[[styles.tab, activeTab === 'REJECTED' && styles.activeTab], Platform.OS === 'web' && { cursor: 'pointer' } as any]}
                     onPress={() => setActiveTab('REJECTED')}
                 >
                     <Text style={[styles.tabText, activeTab === 'REJECTED' && styles.activeTabText]}>Reddedilenler</Text>
-                </TouchableOpacity>
+                </Pressable>
             </View>
 
             <FlatList

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, SafeAreaView, Platform } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Pressable, SafeAreaView, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useInventoryStore, Requisition } from '@/src/store/inventoryStore';
 import { theme } from '@/src/theme';
@@ -31,9 +31,9 @@ export default function ProcurementScreen() {
         }
     };
 
-    const renderItem = ({ item }: { item: Requisition }) => (
-        <TouchableOpacity
-            style={styles.card}
+    const renderItem = React.useCallback(({ item }: { item: Requisition }) => (
+        <Pressable
+            style={[styles.card, Platform.OS === 'web' && { cursor: 'pointer' } as any]}
             onPress={() => router.push(`/procurement/${item.id}` as any)}
         >
             <View style={styles.cardHeader}>
@@ -50,8 +50,8 @@ export default function ProcurementScreen() {
                 <Text style={styles.date}>Oluşturulma: {new Date(item.createdAt).toLocaleDateString()}</Text>
                 <IconSymbol name="chevron.right" size={20} color={theme.colors.textSecondary} />
             </View>
-        </TouchableOpacity>
-    );
+        </Pressable>
+    ), [router]);
 
     return (
         <SafeAreaView style={styles.container}>

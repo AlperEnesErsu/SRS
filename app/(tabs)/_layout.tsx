@@ -43,22 +43,40 @@ export default function TabLayout() {
       <Tabs.Screen
         name="inventory/index"
         options={{
-          title: 'Stok',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="shippingbox.fill" color={color} />,
+          title: "Stok",
+          tabBarIcon: ({ color }) => (
+            <IconSymbol size={28} name="shippingbox.fill" color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="inventory/[id]"
+        options={{
+          href: null,
+          title: "Parça Detayı",
+        }}
+      />
+      <Tabs.Screen
+        name="inventory/requisitions"
+        options={{
+          href: null,
+          title: "Talepler",
         }}
       />
       <Tabs.Screen
         name="procurement/index"
         options={{
-          title: 'Satın Alma',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="cart.fill" color={color} />,
+          title: "Satın Alma",
+          tabBarIcon: ({ color }) => (
+            <IconSymbol size={28} name="cart.fill" color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="procurement/[id]"
         options={{
           href: null,
-          title: 'Sipariş Detayı'
+          title: "Sipariş Detayı",
         }}
       />
     </Tabs>

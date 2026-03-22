@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, SafeAreaView, Platform, Alert } from 'react-native';
+import React, { useCallback } from 'react';
+import { View, Text, StyleSheet, FlatList, TextInput, Pressable, SafeAreaView, Platform, Alert } from 'react-native';
 import { useInventoryStore, InventoryItem } from '@/src/store/inventoryStore';
 import { theme } from '@/src/theme';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -29,7 +29,7 @@ export default function InventoryScreen() {
         );
     };
 
-    const renderItem = ({ item }: { item: InventoryItem }) => {
+    const renderItem = useCallback(({ item }: { item: InventoryItem }) => {
         const isCritical = item.quantity <= item.minQuantity;
 
         return (
@@ -49,17 +49,17 @@ export default function InventoryScreen() {
                 </View>
 
                 {isCritical && (
-                    <TouchableOpacity
-                        style={styles.actionBtn}
+                    <Pressable
+                        style={[styles.actionBtn, Platform.OS === 'web' && { cursor: 'pointer' } as any]}
                         onPress={() => handleCreateRequisition(item)}
                     >
                         <IconSymbol name="cart.badge.plus" size={18} color="#fff" />
                         <Text style={styles.actionBtnText}>Yeni Talep Yarat</Text>
-                    </TouchableOpacity>
+                    </Pressable>
                 )}
             </View>
         );
-    };
+    }, [handleCreateRequisition]);
 
     return (
         <SafeAreaView style={styles.container}>
@@ -75,9 +75,9 @@ export default function InventoryScreen() {
                     value={searchQuery}
                     onChangeText={setSearchQuery}
                 />
-                <TouchableOpacity style={styles.qrBtn} onPress={() => Alert.alert('Gelişmiş Kamera', 'QR okuma daha sonra aktif edilecektir.')}>
+                <Pressable style={[styles.qrBtn, Platform.OS === 'web' && { cursor: 'pointer' } as any]} onPress={() => Alert.alert('Gelişmiş Kamera', 'QR okuma daha sonra aktif edilecektir.')}>
                     <IconSymbol name="qrcode.viewfinder" size={20} color="#fff" />
-                </TouchableOpacity>
+                </Pressable>
             </View>
 
             <FlatList
