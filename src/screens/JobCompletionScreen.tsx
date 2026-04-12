@@ -3,12 +3,12 @@ import React, { useRef, useState } from "react";
 import {
     Alert,
     Image,
-    SafeAreaView,
     StyleSheet,
     Text,
     TouchableOpacity,
     View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "../components/Button";
 import { JobStatus } from "../models/JobOrder";
 import { optimizeImage } from "../services/imageOptimizer";
@@ -34,6 +34,7 @@ export const JobCompletionScreen: React.FC<Props> = ({
   const [beforePhotoUri, setBeforePhotoUri] = useState<string | null>(null);
   const [afterPhotoUri, setAfterPhotoUri] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const hasRequiredPhotos = !!beforePhotoUri && !!afterPhotoUri;
 
   const cameraRef = useRef<any>(null);
 
@@ -156,11 +157,16 @@ export const JobCompletionScreen: React.FC<Props> = ({
           </TouchableOpacity>
         </View>
 
+        <Text style={styles.photoRuleText}>
+          En az 2 fotoğraf zorunludur: 1 adet ONCESI, 1 adet SONRASI.
+        </Text>
+
         <View style={styles.actions}>
           <Button
             title="Bakımı Bitir ve Kaydet"
             onPress={handleCompleteJob}
             isLoading={isUploading}
+            disabled={!hasRequiredPhotos}
             style={{ marginBottom: 16 }}
           />
           {onCancel && (
@@ -213,6 +219,12 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   imagePreview: { width: "100%", height: "100%" },
+  photoRuleText: {
+    textAlign: "center",
+    color: theme.colors.textSecondary,
+    marginBottom: theme.spacing.m,
+    fontSize: 12,
+  },
 
   actions: { marginTop: "auto", marginBottom: theme.spacing.xl },
 

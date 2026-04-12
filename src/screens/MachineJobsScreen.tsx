@@ -1,28 +1,31 @@
-import React, { useState, useEffect } from "react";
-import { useNavigation } from "expo-router";
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  Text,
-  SafeAreaView,
-  TouchableOpacity,
-  Alert,
-  BackHandler,
-  Platform,
-} from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { theme } from "../theme";
-import { Input } from "../components/Input";
+import { useNavigation } from "expo-router";
+import React, { useEffect, useState } from "react";
+import {
+    Alert,
+    BackHandler,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "../components/Button";
-import { jobOrderService } from "../services/JobOrderService";
+import { Input } from "../components/Input";
 import { JobOrder } from "../models/JobOrder";
+import { jobOrderService } from "../services/JobOrderService";
+import { theme } from "../theme";
 import { JobCompletionScreen } from "./JobCompletionScreen";
 
 export const MachineJobsScreen: React.FC = () => {
   const navigation = useNavigation();
   const [scannedMachineId, setScannedMachineId] = useState<string>("");
   const [machineIdInput, setMachineIdInput] = useState<string>("MCH-1001");
+  const [locationFilter, setLocationFilter] = useState<string>("");
+  const [intervalInput, setIntervalInput] = useState<string>("500");
+  const [activeMachineForPlan, setActiveMachineForPlan] =
+    useState<string>("MCH-1001");
   const [openJobs, setOpenJobs] = useState<JobOrder[]>([]);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
 
@@ -30,10 +33,62 @@ export const MachineJobsScreen: React.FC = () => {
   const [isScannerActive, setIsScannerActive] = useState<boolean>(false);
   const [permission, requestPermission] = useCameraPermissions();
 
+  const findMachineById = (machineId: string) =>
+    jobOrderService.getMachines().find((machine) => machine.id === machineId);
+
   const handleSimulateQRScan = () => {
-    setScannedMachineId(machineIdInput);
-    loadJobs(machineIdInput);
+    const normalizedMachineId = machineIdInput.trim().toUpperCase();
+    if (!normalizedMachineId) {
+      Alert.alert("Hata", "Lütfen bir makine ID girin.");
+      return;
+    }
+
+    const foundMachine = findMachineById(normalizedMachineId);
+    if (!foundMachine) {
+      Alert.alert("Hata", "Girilen makine ID bulunamadı.");
+      return;
+    }
+
+    setScannedMachineId(normalizedMachineId);
+    loadJobs(normalizedMachineId);
+    setActiveMachineForPlan(normalizedMachineId);
+    setIntervalInput(String(foundMachine.maintenanceIntervalHours));
+    setLocationFilter("");
+    Alert.alert("Bilgi", `${normalizedMachineId} için iş emirleri listelendi.`);
     setIsScannerActive(false);
+  };
+
+  const handleUpdateMaintenancePlan = () => {
+    const parsedInterval = parseInt(intervalInput, 10);
+    if (Number.isNaN(parsedInterval) || parsedInterval < 50) {
+      Alert.alert("Hata", "Bakım periyodu en az 50 saat olmalıdır.");
+      return;
+    }
+
+    const targetMachineId =
+      machineIdInput.trim().toUpperCase() || activeMachineForPlan;
+    const machineExists = findMachineById(targetMachineId);
+    if (!machineExists) {
+      Alert.alert("Hata", "Periyot kaydetmek için geçerli bir makine seçin.");
+      return;
+    }
+
+    const updated = jobOrderService.updateMachineMaintenancePlan(
+      targetMachineId,
+      parsedInterval,
+    );
+    if (!updated) {
+      Alert.alert("Hata", "Makine bulunamadı.");
+      return;
+    }
+
+    setActiveMachineForPlan(targetMachineId);
+    setMachineIdInput(targetMachineId);
+
+    Alert.alert(
+      "Başarılı",
+      `${targetMachineId} için periyot ${parsedInterval} saat olarak kaydedildi.`,
+    );
   };
 
   const handleRealQRScan = async () => {
@@ -61,19 +116,58 @@ export const MachineJobsScreen: React.FC = () => {
     setOpenJobs(jobs);
   };
 
-  useEffect(() => {
-    // Demo amaçlı: 40 gün öncesine ait bir son bakım tarihi vererek takvim bazlı iş emri üretimini tetikliyoruz.
-    const pastDate = new Date();
-    pastDate.setDate(pastDate.getDate() - 40);
-    jobOrderService.generateJobsBasedOnCalendar("MCH-1001", pastDate);
-
-    if (jobOrderService.getOpenJobsForMachine("MCH-1001").length === 0) {
-      jobOrderService.createJobOrder(
-        "MCH-1001",
-        "Genel Rutin Kontrol",
-        "Sistem başlangıcında atanan rutin kontrol iş emri.",
-      );
+  const loadLocationJobs = (location: string) => {
+    const normalized = location.trim();
+    if (!normalized) {
+      setOpenJobs([]);
+      setScannedMachineId("");
+      Alert.alert("Hata", "Lütfen lokasyon bilgisi girin.");
+      return;
     }
+
+    const jobs = jobOrderService.getOpenJobsForLocation(normalized);
+    setOpenJobs(jobs);
+    setScannedMachineId("");
+
+    if (jobs.length === 0) {
+      const availableLocations = jobOrderService
+        .getMachines()
+        .map((machine) => machine.location)
+        .filter(
+          (locationName, index, arr) => arr.indexOf(locationName) === index,
+        )
+        .join(", ");
+
+      Alert.alert(
+        "Sonuç Bulunamadı",
+        `Bu lokasyon için açık iş emri bulunamadı. Kullanılabilir lokasyonlar: ${availableLocations}`,
+      );
+      return;
+    }
+
+    Alert.alert(
+      "Bilgi",
+      `${normalized} lokasyonu için iş emirleri listelendi.`,
+    );
+  };
+
+  useEffect(() => {
+    // Demo için her makineye takvim bazlı tetik uygula ve en az bir açık iş emri bırak.
+    jobOrderService.getMachines().forEach((machine) => {
+      const pastDate = new Date();
+      pastDate.setDate(
+        pastDate.getDate() - (machine.calendarIntervalDays + 10),
+      );
+      jobOrderService.generateJobsBasedOnCalendar(machine.id, pastDate);
+
+      if (jobOrderService.getOpenJobsForMachine(machine.id).length === 0) {
+        jobOrderService.createJobOrder(
+          machine.id,
+          "Genel Rutin Kontrol",
+          `${machine.location} lokasyonu icin sistem baslangic rutin kontrolu.`,
+        );
+      }
+    });
   }, []);
 
   // Geri tuşu (Hardware Back Button) ve Tarayıcı Geri (Web) yakalama
@@ -90,10 +184,13 @@ export const MachineJobsScreen: React.FC = () => {
       return false;
     };
 
-    const subscription = BackHandler.addEventListener("hardwareBackPress", handleBackPress);
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      handleBackPress,
+    );
 
     // Web tarayıcısı geri tuşunu veya React Navigation pop olaylarını engellemek için:
-    const unsubscribeNav = navigation.addListener('beforeRemove', (e) => {
+    const unsubscribeNav = navigation.addListener("beforeRemove", (e) => {
       if (isScannerActive || selectedJobId) {
         e.preventDefault();
         if (isScannerActive) setIsScannerActive(false);
@@ -150,39 +247,109 @@ export const MachineJobsScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.containerContent}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.header}>
           <Text style={styles.title}>Akıllı İş Emirleri</Text>
-          <Text style={styles.subtitle}>Makine Odası - QR / Lokasyon</Text>
+          <Text style={styles.subtitle}>
+            Makine Listesi / QR Simülasyonu / Lokasyon
+          </Text>
+        </View>
+
+        <View style={styles.planSection}>
+          <Text style={styles.sectionLabel}>
+            Makine Listesi ve Periyot Tanımı
+          </Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <View style={styles.machineChipRow}>
+              {jobOrderService.getMachines().map((machine) => {
+                const active = machine.id === activeMachineForPlan;
+                return (
+                  <TouchableOpacity
+                    key={machine.id}
+                    style={[
+                      styles.machineChip,
+                      active && styles.machineChipActive,
+                    ]}
+                    onPress={() => {
+                      setActiveMachineForPlan(machine.id);
+                      setMachineIdInput(machine.id);
+                      setIntervalInput(
+                        String(machine.maintenanceIntervalHours),
+                      );
+                    }}
+                  >
+                    <Text
+                      style={[
+                        styles.machineChipText,
+                        active && styles.machineChipTextActive,
+                      ]}
+                    >
+                      {machine.id} - {machine.location}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </ScrollView>
+          <Input
+            label="Bakım Periyodu (Saat)"
+            value={intervalInput}
+            onChangeText={setIntervalInput}
+            keyboardType="numeric"
+          />
+          <Button
+            title="Periyodu Kaydet"
+            variant="secondary"
+            onPress={handleUpdateMaintenancePlan}
+          />
         </View>
 
         <View style={styles.scanSection}>
+          <Text style={styles.sectionLabel}>QR Simülasyonu (Metin Girişi)</Text>
+
+          <View style={styles.divider}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>OPSİYONEL: KAMERA</Text>
+            <View style={styles.dividerLine} />
+          </View>
+
           <Button
             title="Gerçek QR Kod Okut (Kamera)"
             onPress={handleRealQRScan}
             style={{ marginBottom: 15 }}
           />
 
-          <View style={styles.divider}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>VEYA (Simülasyon)</Text>
-            <View style={styles.dividerLine} />
-          </View>
-
           <Input
             label="Makine ID Elle Girin (Test İçin)"
+            placeholder="Örn: MCH-1001"
             value={machineIdInput}
-            onChangeText={setMachineIdInput}
+            onChangeText={(value) => setMachineIdInput(value.toUpperCase())}
           />
           <Button
-            title="Bul (Simüle Et)"
+            title="Bul"
             variant="secondary"
             onPress={handleSimulateQRScan}
+          />
+
+          <Input
+            label="Lokasyona Göre Açık İş Emri Listele"
+            placeholder="Örn: Engine Room A"
+            value={locationFilter}
+            onChangeText={setLocationFilter}
+          />
+          <Button
+            title="Lokasyona Göre Listele"
+            variant="secondary"
+            onPress={() => loadLocationJobs(locationFilter)}
           />
         </View>
 
         {scannedMachineId ? (
-          <ScrollView style={styles.jobsContainer}>
+          <View style={styles.jobsContainer}>
             <Text style={styles.sectionTitle}>
               {scannedMachineId} İçin Açık İş Emirleri
             </Text>
@@ -214,7 +381,34 @@ export const MachineJobsScreen: React.FC = () => {
                 </View>
               ))
             )}
-          </ScrollView>
+          </View>
+        ) : locationFilter.trim() ? (
+          <View style={styles.jobsContainer}>
+            <Text style={styles.sectionTitle}>
+              {locationFilter} Lokasyonu İçin Açık İş Emirleri
+            </Text>
+            {openJobs.length === 0 ? (
+              <Text style={styles.noJobsText}>
+                Bu lokasyon için açık iş emri bulunmuyor.
+              </Text>
+            ) : (
+              openJobs.map((job) => (
+                <View key={job.id} style={styles.jobCard}>
+                  <View style={styles.jobHeader}>
+                    <Text style={styles.jobTitle}>{job.title}</Text>
+                    <View style={styles.jobStatus}>
+                      <Text style={styles.jobStatusText}>{job.status}</Text>
+                    </View>
+                  </View>
+                  <Text style={styles.jobDescription}>{job.description}</Text>
+                  <Text style={styles.jobDate}>
+                    Makine: {job.machineId} | Tarih:{" "}
+                    {job.createdAt.toLocaleDateString()}
+                  </Text>
+                </View>
+              ))
+            )}
+          </View>
         ) : (
           <View style={styles.emptyState}>
             <Text style={styles.emptyStateText}>
@@ -222,14 +416,18 @@ export const MachineJobsScreen: React.FC = () => {
             </Text>
           </View>
         )}
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: theme.colors.background },
-  container: { flex: 1, padding: theme.spacing.m },
+  container: { flex: 1 },
+  containerContent: {
+    padding: theme.spacing.m,
+    paddingBottom: theme.spacing.xl * 3,
+  },
   header: {
     alignItems: "center",
     marginBottom: theme.spacing.l,
@@ -237,6 +435,41 @@ const styles = StyleSheet.create({
   },
   title: { ...theme.typography.header, color: theme.colors.primaryDark },
   subtitle: { ...theme.typography.caption, marginTop: theme.spacing.xs },
+
+  planSection: {
+    backgroundColor: theme.colors.card,
+    padding: theme.spacing.m,
+    borderRadius: theme.borderRadius,
+    marginBottom: theme.spacing.m,
+    ...theme.shadows.subtle,
+  },
+  sectionLabel: {
+    ...theme.typography.body,
+    fontWeight: "700",
+    marginBottom: theme.spacing.s,
+  },
+  machineChipRow: {
+    flexDirection: "row",
+    marginBottom: theme.spacing.m,
+    gap: theme.spacing.s,
+  },
+  machineChip: {
+    backgroundColor: "#EEF2FF",
+    borderRadius: 999,
+    paddingHorizontal: theme.spacing.m,
+    paddingVertical: 8,
+  },
+  machineChipActive: {
+    backgroundColor: "#DBEAFE",
+  },
+  machineChipText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: theme.colors.text,
+  },
+  machineChipTextActive: {
+    color: theme.colors.primary,
+  },
 
   scanSection: {
     backgroundColor: theme.colors.card,
