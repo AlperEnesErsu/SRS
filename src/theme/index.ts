@@ -1,14 +1,15 @@
 export const colors = {
-  primary: '#0A84FF', // vibrant blue
-  primaryDark: '#005EBB',
-  background: '#F2F2F7', // light background
-  card: '#FFFFFF', // pure white card
-  text: '#1C1C1E', // almost black text
-  textSecondary: '#8E8E93', // subtle gray
-  success: '#34C759', // vibrant green
-  danger: '#FF3B30', // vibrant red
-  warning: '#FFCC00',
-  border: '#E5E5EA',
+  primary: "#0F766E",
+  primaryDark: "#134E4A",
+  background: "#EEF2F7",
+  card: "#FFFFFF",
+  text: "#0F172A",
+  textSecondary: "#64748B",
+  success: "#059669",
+  danger: "#DC2626",
+  warning: "#D97706",
+  border: "#D8E0EA",
+  surfaceMuted: "#F8FAFC",
 };
 
 export const spacing = {
@@ -22,41 +23,41 @@ export const spacing = {
 
 export const typography = {
   header: {
-    fontSize: 28,
-    fontWeight: '700' as const,
+    fontSize: 30,
+    fontWeight: "700" as const,
     color: colors.text,
   },
   title: {
-    fontSize: 20,
-    fontWeight: '600' as const,
+    fontSize: 22,
+    fontWeight: "600" as const,
     color: colors.text,
   },
   body: {
     fontSize: 16,
-    fontWeight: '400' as const,
+    fontWeight: "400" as const,
     color: colors.text,
   },
   caption: {
     fontSize: 14,
-    fontWeight: '400' as const,
+    fontWeight: "400" as const,
     color: colors.textSecondary,
   },
 };
 
 export const shadows = {
   subtle: {
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
     elevation: 2,
   },
   medium: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.12,
+    shadowRadius: 18,
+    elevation: 6,
   },
 };
 

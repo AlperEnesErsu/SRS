@@ -1,128 +1,251 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Maintenance Form - Dynamics | Maritime SaaS</title>
     <link
-        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-</head>
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
 
-<body>
-
+  <body>
     <!-- Navigation -->
     <nav class="navbar">
-        <div class="flex items-center gap-md">
-            <a href="dashboard-captain.html" class="btn btn-secondary" style="min-height: 32px; padding: 0 16px;">&larr;
-                Back to Dashboard</a>
-            <span class="text-primary" style="font-weight: 600;">Maintenance Execution</span>
-        </div>
-        <div class="nav-actions flex items-center gap-md">
-            <span class="badge badge-offline flex items-center gap-sm">
-                <svg fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
-                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                </svg>
-                Working Offline
-            </span>
-            <button class="btn btn-primary" onclick="alert('Saved to local storage. Will sync when online.')">Save
-                Progress</button>
-        </div>
+      <div class="flex items-center gap-md">
+        <a
+          href="dashboard-captain.html"
+          class="btn btn-secondary"
+          style="min-height: 32px; padding: 0 16px"
+          >&larr; Back to Dashboard</a
+        >
+        <span class="text-primary" style="font-weight: 600"
+          >Maintenance Execution</span
+        >
+      </div>
+      <div class="nav-actions flex items-center gap-md">
+        <span class="badge badge-offline flex items-center gap-sm">
+          <svg
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            width="12"
+            height="12"
+          >
+            <path
+              d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
+            />
+          </svg>
+          Working Offline
+        </span>
+        <button type="button" id="saveProgressBtn" class="btn btn-primary">
+          Save Progress
+        </button>
+      </div>
     </nav>
 
     <div class="container">
-        <div class="grid grid-cols-3">
+      <div class="grid grid-cols-3">
+        <!-- Form Area -->
+        <div class="card" style="grid-column: span 2">
+          <div class="flex justify-between items-center mb-lg">
+            <div>
+              <h1>Job: Decarbonization (ME-500-01)</h1>
+              <p class="text-secondary">Equipment: Main Engine (B&W 6S50MC)</p>
+            </div>
+            <span class="badge badge-pending">In Progress</span>
+          </div>
 
-            <!-- Form Area -->
-            <div class="card" style="grid-column: span 2;">
-                <div class="flex justify-between items-center mb-lg">
-                    <div>
-                        <h1>Job: Decarbonization (ME-500-01)</h1>
-                        <p class="text-secondary">Equipment: Main Engine (B&W 6S50MC)</p>
-                    </div>
-                    <span class="badge badge-pending">In Progress</span>
-                </div>
-
-                <form class="mt-lg"
-                    onsubmit="event.preventDefault(); alert('Form completed and signed.'); window.location.href='dashboard-captain.html';">
-                    <!-- Fat Finger optimized form inputs -->
-                    <div class="form-group">
-                        <label class="form-label">Current Running Hours (Required)</label>
-                        <input type="number" class="form-control text-data" style="font-size: 1.25rem; height: 64px;"
-                            placeholder="e.g. 14500.00" value="14523.50">
-                    </div>
-
-                    <div class="grid grid-cols-2">
-                        <div class="form-group">
-                            <label class="form-label">Piston Ring Clearances (mm)</label>
-                            <input type="number" step="0.01" class="form-control text-data" placeholder="0.00">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Liner Wear (mm)</label>
-                            <input type="number" step="0.01" class="form-control text-data" placeholder="0.00">
-                        </div>
-                    </div>
-
-                    <div class="form-group mt-lg">
-                        <label class="form-label">Observations & Remarks</label>
-                        <textarea class="form-control" style="height: 120px;"
-                            placeholder="Enter details regarding carbon deposits, abnormal wear, etc."></textarea>
-                    </div>
-
-                    <!-- Dynamic Attachment Area -->
-                    <div class="form-group border-color pt-lg"
-                        style="border-top: 1px dashed var(--border-color); margin-top: var(--spacing-lg);">
-                        <label class="form-label">Media Attachments (Before/After)</label>
-                        <div class="flex items-center justify-center p-xl"
-                            style="background-color: var(--bg-surface); border: 2px dashed var(--border-color); border-radius: var(--border-radius); min-height: 120px; cursor: pointer;">
-                            <p class="text-secondary text-center">
-                                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"
-                                    class="mb-sm" style="display: block; margin: 0 auto; color: var(--accent-teal);">
-                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
-                                </svg>
-                                Tap to take Photo or Upload (Tablet Camera)
-                            </p>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary mt-lg"
-                        style="width: 100%; height: 60px; font-size: 1.1rem;">
-                        Complete & Sign Form
-                    </button>
-                </form>
+          <form
+            class="mt-lg"
+            onsubmit="
+              event.preventDefault();
+              alert('Form completed and signed.');
+              window.location.href = 'dashboard-captain.html';
+            "
+          >
+            <!-- Fat Finger optimized form inputs -->
+            <div class="form-group">
+              <label class="form-label">Current Running Hours (Required)</label>
+              <input
+                type="number"
+                class="form-control text-data"
+                style="font-size: 1.25rem; height: 64px"
+                placeholder="e.g. 14500.00"
+                value="14523.50"
+              />
             </div>
 
-            <!-- Job Instructions & History Sidebar -->
-            <div class="card" style="background-color: var(--bg-surface);">
-                <h2>Job Instructions</h2>
-                <div class="mt-lg">
-                    <ul class="text-secondary" style="padding-left: 1rem; line-height: 2;">
-                        <li>Isolate engine starting air.</li>
-                        <li>Engage turning gear.</li>
-                        <li>Drain cooling water from cylinder jacket.</li>
-                        <li>Remove exhaust valve and cylinder cover.</li>
-                        <li>Clean carbon deposits using approved solvent only.</li>
-                    </ul>
-                </div>
-
-                <h2 class="mt-lg pt-lg" style="border-top: 1px solid var(--border-color);">Past Records</h2>
-                <div class="mt-md">
-                    <div class="mb-md">
-                        <p class="text-primary">Record #8992</p>
-                        <p class="text-secondary text-data" style="font-size: 0.8rem;">2025-10-12 &bull; 14000 Hrs</p>
-                    </div>
-                    <div>
-                        <p class="text-primary">Record #8210</p>
-                        <p class="text-secondary text-data" style="font-size: 0.8rem;">2025-05-04 &bull; 13500 Hrs</p>
-                    </div>
-                </div>
+            <div class="grid grid-cols-2">
+              <div class="form-group">
+                <label class="form-label">Piston Ring Clearances (mm)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  class="form-control text-data"
+                  placeholder="0.00"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Liner Wear (mm)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  class="form-control text-data"
+                  placeholder="0.00"
+                />
+              </div>
             </div>
 
+            <div class="form-group mt-lg">
+              <label class="form-label">Observations & Remarks</label>
+              <textarea
+                class="form-control"
+                style="height: 120px"
+                placeholder="Enter details regarding carbon deposits, abnormal wear, etc."
+              ></textarea>
+            </div>
+
+            <!-- Dynamic Attachment Area -->
+            <div
+              class="form-group border-color pt-lg"
+              style="
+                border-top: 1px dashed var(--border-color);
+                margin-top: var(--spacing-lg);
+              "
+            >
+              <label class="form-label">Media Attachments (Before/After)</label>
+              <div
+                class="flex items-center justify-center p-xl"
+                style="
+                  background-color: var(--bg-surface);
+                  border: 2px dashed var(--border-color);
+                  border-radius: var(--border-radius);
+                  min-height: 120px;
+                  cursor: pointer;
+                "
+              >
+                <p class="text-secondary text-center">
+                  <svg
+                    width="24"
+                    height="24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    class="mb-sm"
+                    style="
+                      display: block;
+                      margin: 0 auto;
+                      color: var(--accent-teal);
+                    "
+                  >
+                    <path
+                      d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"
+                    />
+                  </svg>
+                  Tap to take Photo or Upload (Tablet Camera)
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-primary mt-lg"
+              style="width: 100%; height: 60px; font-size: 1.1rem"
+            >
+              Complete & Sign Form
+            </button>
+          </form>
         </div>
+
+        <!-- Job Instructions & History Sidebar -->
+        <div class="card" style="background-color: var(--bg-surface)">
+          <h2>Job Instructions</h2>
+          <div class="mt-lg">
+            <ul
+              class="text-secondary"
+              style="padding-left: 1rem; line-height: 2"
+            >
+              <li>Isolate engine starting air.</li>
+              <li>Engage turning gear.</li>
+              <li>Drain cooling water from cylinder jacket.</li>
+              <li>Remove exhaust valve and cylinder cover.</li>
+              <li>Clean carbon deposits using approved solvent only.</li>
+            </ul>
+          </div>
+
+          <h2
+            class="mt-lg pt-lg"
+            style="border-top: 1px solid var(--border-color)"
+          >
+            Past Records
+          </h2>
+          <div class="mt-md">
+            <div class="mb-md">
+              <p class="text-primary">Record #8992</p>
+              <p class="text-secondary text-data" style="font-size: 0.8rem">
+                2025-10-12 &bull; 14000 Hrs
+              </p>
+            </div>
+            <div>
+              <p class="text-primary">Record #8210</p>
+              <p class="text-secondary text-data" style="font-size: 0.8rem">
+                2025-05-04 &bull; 13500 Hrs
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
-</body>
+    <script>
+      (function () {
+        const storageKey = "maintx-maintenance-progress";
+        const form = document.querySelector("form");
+        const saveButton = document.getElementById("saveProgressBtn");
+        const inputs = Array.from(
+          form.querySelectorAll('input[type="number"]'),
+        );
+        const remarksInput = form.querySelector("textarea");
 
+        const loadSavedState = () => {
+          const raw = localStorage.getItem(storageKey);
+          if (!raw) return;
+
+          try {
+            const saved = JSON.parse(raw);
+            if (saved.hours != null) inputs[0].value = saved.hours;
+            if (saved.clearance != null) inputs[1].value = saved.clearance;
+            if (saved.wear != null) inputs[2].value = saved.wear;
+            if (typeof saved.remarks === "string")
+              remarksInput.value = saved.remarks;
+          } catch {
+            localStorage.removeItem(storageKey);
+          }
+        };
+
+        saveButton.addEventListener("click", () => {
+          const payload = {
+            hours: inputs[0]?.value ?? "",
+            clearance: inputs[1]?.value ?? "",
+            wear: inputs[2]?.value ?? "",
+            remarks: remarksInput?.value ?? "",
+            savedAt: new Date().toISOString(),
+          };
+
+          localStorage.setItem(storageKey, JSON.stringify(payload));
+          saveButton.textContent = "Saved";
+          window.setTimeout(() => {
+            saveButton.textContent = "Save Progress";
+          }, 1200);
+
+          alert("Saved to local storage. Will sync when online.");
+        });
+
+        loadSavedState();
+      })();
+    </script>
+  </body>
 </html>

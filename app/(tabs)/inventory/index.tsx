@@ -5,14 +5,14 @@ import { InventoryItem } from "@/src/types/inventory.types";
 import { useRouter } from "expo-router";
 import React, { useCallback, useMemo, useState } from "react";
 import {
-    Alert,
-    FlatList,
-    Platform,
-    Pressable,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  Alert,
+  FlatList,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -20,6 +20,14 @@ export default function InventoryScreen() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [qrInput, setQrInput] = useState("");
+
+  const totalParts = mockInventory.length;
+  const criticalParts = useMemo(
+    () =>
+      mockInventory.filter((item) => item.quantity <= item.criticalLevel)
+        .length,
+    [],
+  );
 
   const filteredItems = useMemo(
     () =>
@@ -110,7 +118,26 @@ export default function InventoryScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
+        <Text style={styles.eyebrow}>Depo Modulu</Text>
         <Text style={styles.title}>Stok Yönetimi</Text>
+        <Text style={styles.subtitle}>
+          Canli stok gorunumu ve hizli parca erisimi
+        </Text>
+      </View>
+
+      <View style={styles.statsRow}>
+        <View style={[styles.statCard, styles.statCardPrimary]}>
+          <Text style={styles.statValue}>{totalParts}</Text>
+          <Text style={styles.statLabel}>Toplam Parca</Text>
+        </View>
+        <View style={[styles.statCard, styles.statCardDanger]}>
+          <Text style={styles.statValue}>{criticalParts}</Text>
+          <Text style={styles.statLabel}>Kritik Parca</Text>
+        </View>
+        <View style={styles.statCard}>
+          <Text style={styles.statValue}>{filteredItems.length}</Text>
+          <Text style={styles.statLabel}>Filtre Sonucu</Text>
+        </View>
       </View>
 
       <View style={styles.searchBar}>
@@ -122,6 +149,7 @@ export default function InventoryScreen() {
         <TextInput
           style={styles.searchInput}
           placeholder="Parça adına göre hızlı filtrele..."
+          placeholderTextColor={theme.colors.textSecondary}
           value={searchQuery}
           onChangeText={setSearchQuery}
         />
@@ -131,6 +159,7 @@ export default function InventoryScreen() {
         <TextInput
           style={styles.qrInput}
           placeholder="QR veya Seri No girin (simülasyon)"
+          placeholderTextColor={theme.colors.textSecondary}
           value={qrInput}
           onChangeText={setQrInput}
           autoCapitalize="characters"
@@ -156,6 +185,9 @@ export default function InventoryScreen() {
         updateCellsBatchingPeriod={60}
         removeClippedSubviews={Platform.OS === "android"}
         getItemLayout={getItemLayout}
+        ListHeaderComponent={
+          <Text style={styles.resultsTitle}>Parca Listesi</Text>
+        }
         contentContainerStyle={styles.list}
       />
     </SafeAreaView>
@@ -165,47 +197,123 @@ export default function InventoryScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.background },
   header: {
-    padding: theme.spacing.m,
-    paddingTop: Platform.OS === "android" ? 40 : theme.spacing.m,
+    paddingHorizontal: theme.spacing.m,
+    paddingTop: Platform.OS === "android" ? 36 : theme.spacing.m,
+    paddingBottom: theme.spacing.s,
+  },
+  eyebrow: {
+    color: theme.colors.textSecondary,
+    fontSize: 12,
+    letterSpacing: 1.1,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    marginBottom: 6,
+  },
+  subtitle: {
+    color: theme.colors.textSecondary,
+    fontSize: 14,
+    marginTop: 4,
+  },
+  statsRow: {
+    flexDirection: "row",
+    gap: 10,
+    paddingHorizontal: theme.spacing.m,
+    marginBottom: theme.spacing.m,
+  },
+  statCard: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.subtle,
+  },
+  statCardPrimary: {
+    borderColor: "#B7E6E1",
+    backgroundColor: "#ECFDF5",
+  },
+  statCardDanger: {
+    borderColor: "#FBCACA",
+    backgroundColor: "#FEF2F2",
+  },
+  statValue: {
+    fontSize: 20,
+    fontWeight: "800",
+    color: theme.colors.text,
+  },
+  statLabel: {
+    marginTop: 4,
+    fontSize: 12,
+    color: theme.colors.textSecondary,
+    fontWeight: "600",
   },
   title: { ...theme.typography.header, color: theme.colors.primaryDark },
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: theme.colors.card,
-    margin: theme.spacing.m,
+    backgroundColor: "#FFFFFF",
+    marginHorizontal: theme.spacing.m,
+    marginBottom: theme.spacing.s,
     paddingHorizontal: theme.spacing.m,
-    borderRadius: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     ...theme.shadows.subtle,
-    height: 50,
+    height: 52,
   },
-  searchInput: { flex: 1, marginLeft: theme.spacing.s, fontSize: 16 },
+  searchInput: {
+    flex: 1,
+    marginLeft: theme.spacing.s,
+    fontSize: 15,
+    color: theme.colors.text,
+  },
   qrRow: {
     flexDirection: "row",
     alignItems: "center",
     marginHorizontal: theme.spacing.m,
-    marginBottom: theme.spacing.m,
+    marginBottom: theme.spacing.s,
     gap: 8,
   },
   qrInput: {
     flex: 1,
-    backgroundColor: "#fff",
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#ddd",
-    height: 46,
-    paddingHorizontal: 12,
-  },
-  qrBtn: { backgroundColor: theme.colors.primary, padding: 8, borderRadius: 8 },
-  list: { padding: theme.spacing.m, paddingBottom: 100 },
-  card: {
-    backgroundColor: theme.colors.card,
+    backgroundColor: "#FFFFFF",
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    height: 48,
+    paddingHorizontal: 14,
+    color: theme.colors.text,
+  },
+  qrBtn: {
+    backgroundColor: theme.colors.primary,
+    paddingHorizontal: 12,
+    height: 48,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    ...theme.shadows.subtle,
+  },
+  resultsTitle: {
+    fontSize: 13,
+    color: theme.colors.textSecondary,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
+    marginBottom: theme.spacing.s,
+  },
+  list: { padding: theme.spacing.m, paddingBottom: 120 },
+  card: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
     padding: theme.spacing.m,
-    marginBottom: theme.spacing.m,
-    ...(Platform.OS === "android" ? { elevation: 1 } : theme.shadows.medium),
-    borderLeftWidth: 4,
+    marginBottom: 12,
+    ...(Platform.OS === "android" ? { elevation: 2 } : theme.shadows.medium),
+    borderLeftWidth: 5,
     borderLeftColor: theme.colors.success,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
   },
   cardCritical: { borderLeftColor: theme.colors.danger },
   cardHeader: {
@@ -229,9 +337,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     marginBottom: 10,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: theme.colors.surfaceMuted,
     padding: 8,
-    borderRadius: 6,
+    borderRadius: 8,
   },
   quantityText: { fontWeight: "600" },
   badge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 },

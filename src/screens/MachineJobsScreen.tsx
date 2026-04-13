@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import {
     Alert,
     BackHandler,
+    Linking,
+    Platform,
     ScrollView,
     StyleSheet,
     Text,
@@ -28,6 +30,10 @@ export const MachineJobsScreen: React.FC = () => {
     useState<string>("MCH-1001");
   const [openJobs, setOpenJobs] = useState<JobOrder[]>([]);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{
+    type: "success" | "error" | "info";
+    message: string;
+  } | null>(null);
 
   // QR okuma durumu ve yetkileri
   const [isScannerActive, setIsScannerActive] = useState<boolean>(false);
@@ -36,15 +42,49 @@ export const MachineJobsScreen: React.FC = () => {
   const findMachineById = (machineId: string) =>
     jobOrderService.getMachines().find((machine) => machine.id === machineId);
 
+  const showFeedback = (
+    type: "success" | "error" | "info",
+    message: string,
+  ) => {
+    setFeedback({ type, message });
+  };
+
+  const openAppSettings = async () => {
+    try {
+      await Linking.openSettings();
+      showFeedback("info", "Uygulama ayarlari acildi.");
+    } catch {
+      showFeedback("error", "Ayarlar acilamadi.");
+      Alert.alert("Hata", "Ayarlar acilamadi. Lutfen manuel olarak acin.");
+    }
+  };
+
+  const handleResetFilters = () => {
+    setLocationFilter("");
+    setScannedMachineId("");
+    setOpenJobs([]);
+    showFeedback("info", "Filtreler temizlendi.");
+  };
+
+  const handleFillActiveMachine = () => {
+    setMachineIdInput(activeMachineForPlan);
+    showFeedback(
+      "info",
+      `Makine alani ${activeMachineForPlan} ile dolduruldu.`,
+    );
+  };
+
   const handleSimulateQRScan = () => {
     const normalizedMachineId = machineIdInput.trim().toUpperCase();
     if (!normalizedMachineId) {
+      showFeedback("error", "Lutfen bir makine ID girin.");
       Alert.alert("Hata", "Lütfen bir makine ID girin.");
       return;
     }
 
     const foundMachine = findMachineById(normalizedMachineId);
     if (!foundMachine) {
+      showFeedback("error", "Girilen makine ID bulunamadi.");
       Alert.alert("Hata", "Girilen makine ID bulunamadı.");
       return;
     }
@@ -54,6 +94,10 @@ export const MachineJobsScreen: React.FC = () => {
     setActiveMachineForPlan(normalizedMachineId);
     setIntervalInput(String(foundMachine.maintenanceIntervalHours));
     setLocationFilter("");
+    showFeedback(
+      "success",
+      `${normalizedMachineId} icin is emirleri listelendi.`,
+    );
     Alert.alert("Bilgi", `${normalizedMachineId} için iş emirleri listelendi.`);
     setIsScannerActive(false);
   };
@@ -61,6 +105,7 @@ export const MachineJobsScreen: React.FC = () => {
   const handleUpdateMaintenancePlan = () => {
     const parsedInterval = parseInt(intervalInput, 10);
     if (Number.isNaN(parsedInterval) || parsedInterval < 50) {
+      showFeedback("error", "Bakim periyodu en az 50 saat olmalidir.");
       Alert.alert("Hata", "Bakım periyodu en az 50 saat olmalıdır.");
       return;
     }
@@ -69,6 +114,7 @@ export const MachineJobsScreen: React.FC = () => {
       machineIdInput.trim().toUpperCase() || activeMachineForPlan;
     const machineExists = findMachineById(targetMachineId);
     if (!machineExists) {
+      showFeedback("error", "Periyot kaydetmek icin gecerli bir makine secin.");
       Alert.alert("Hata", "Periyot kaydetmek için geçerli bir makine seçin.");
       return;
     }
@@ -78,12 +124,17 @@ export const MachineJobsScreen: React.FC = () => {
       parsedInterval,
     );
     if (!updated) {
+      showFeedback("error", "Makine bulunamadi.");
       Alert.alert("Hata", "Makine bulunamadı.");
       return;
     }
 
     setActiveMachineForPlan(targetMachineId);
     setMachineIdInput(targetMachineId);
+    showFeedback(
+      "success",
+      `${targetMachineId} icin periyot ${parsedInterval} saat olarak kaydedildi.`,
+    );
 
     Alert.alert(
       "Başarılı",
@@ -92,22 +143,90 @@ export const MachineJobsScreen: React.FC = () => {
   };
 
   const handleRealQRScan = async () => {
+    showFeedback("info", "QR okuyucu aciliyor...");
+
+    if (Platform.OS === "web" && !window.isSecureContext) {
+      showFeedback(
+        "error",
+        "Web kamerasi guvenli baglam gerektiriyor. Simulasyon alanini kullanin.",
+      );
+      Alert.alert(
+        "Kamera Kullanilamiyor",
+        "Web kamerasi icin guvenli baglam (HTTPS/localhost) gerekir. Simulasyonla devam edin.",
+      );
+      return;
+    }
+
     if (!permission?.granted) {
-      const { granted } = await requestPermission();
-      if (!granted) {
-        Alert.alert("Hata", "QR okutmak için kamera iznine ihtiyaç var.");
+      // Ilk tikta (undetermined) mutlaka izin penceresini ac.
+      // Daha once reddedildiyse ve tekrar sorulamiyorsa ayarlara yonlendir.
+      if (
+        permission?.status === "denied" &&
+        permission?.canAskAgain === false
+      ) {
+        showFeedback(
+          "error",
+          "Kamera izni kalici olarak kapali. Ayarlardan izin verin.",
+        );
+        Alert.alert(
+          "Kamera Izni Gerekli",
+          "Kamera izni kapali gorunuyor. Lutfen cihaz ayarlarindan kamera iznini acip tekrar deneyin.",
+          [
+            { text: "Vazgec", style: "cancel" },
+            { text: "Ayarlar", onPress: () => void openAppSettings() },
+          ],
+        );
+        return;
+      }
+
+      try {
+        const permissionResult = await requestPermission();
+        if (!permissionResult.granted) {
+          showFeedback("error", "Kamera izni verilmedi.");
+          Alert.alert(
+            "Kamera Izni Gerekli",
+            "QR okutmak icin kamera izni gerekiyor. Isterseniz ayarlardan izin verebilirsiniz.",
+            [
+              { text: "Vazgec", style: "cancel" },
+              { text: "Ayarlar", onPress: () => void openAppSettings() },
+            ],
+          );
+          return;
+        }
+      } catch {
+        showFeedback("error", "Kamera izin istegi basarisiz oldu.");
+        Alert.alert(
+          "Hata",
+          "Kamera acilirken bir sorun olustu. Simulasyonla devam edin.",
+        );
         return;
       }
     }
+
+    showFeedback("success", "QR okuyucu acildi. Kodu kameraya gosterin.");
     setIsScannerActive(true);
   };
 
   const handleBarcodeScanned = (scanningResult: any) => {
-    const data = scanningResult.data;
+    const data = String(scanningResult?.data ?? "")
+      .trim()
+      .toUpperCase();
+    const foundMachine = findMachineById(data);
+
+    if (!data || !foundMachine) {
+      showFeedback("error", "Okunan QR kodu gecersiz veya tanimsiz.");
+      Alert.alert(
+        "Hata",
+        "Okunan QR koduna ait makine bulunamadi. Lutfen tekrar deneyin.",
+      );
+      return;
+    }
+
     setScannedMachineId(data);
     loadJobs(data);
     setIsScannerActive(false);
-    // Ekranda güncellenmesi için simulate field'ını da değiştirebiliriz
+    showFeedback("success", `${data} icin is emirleri yuklendi.`);
+    // Ekranda guncellenmesi icin simulate field'ini da degistirebiliriz
     setMachineIdInput(data);
   };
 
@@ -121,6 +240,7 @@ export const MachineJobsScreen: React.FC = () => {
     if (!normalized) {
       setOpenJobs([]);
       setScannedMachineId("");
+      showFeedback("error", "Lutfen lokasyon bilgisi girin.");
       Alert.alert("Hata", "Lütfen lokasyon bilgisi girin.");
       return;
     }
@@ -138,12 +258,18 @@ export const MachineJobsScreen: React.FC = () => {
         )
         .join(", ");
 
+      showFeedback("info", `${normalized} icin acik is emri bulunamadi.`);
       Alert.alert(
         "Sonuç Bulunamadı",
         `Bu lokasyon için açık iş emri bulunamadı. Kullanılabilir lokasyonlar: ${availableLocations}`,
       );
       return;
     }
+
+    showFeedback(
+      "success",
+      `${normalized} lokasyonu icin is emirleri listelendi.`,
+    );
 
     Alert.alert(
       "Bilgi",
@@ -258,6 +384,19 @@ export const MachineJobsScreen: React.FC = () => {
             Makine Listesi / QR Simülasyonu / Lokasyon
           </Text>
         </View>
+
+        {feedback && (
+          <View
+            style={[
+              styles.feedbackBox,
+              feedback.type === "success" && styles.feedbackSuccess,
+              feedback.type === "error" && styles.feedbackError,
+              feedback.type === "info" && styles.feedbackInfo,
+            ]}
+          >
+            <Text style={styles.feedbackText}>{feedback.message}</Text>
+          </View>
+        )}
 
         <View style={styles.planSection}>
           <Text style={styles.sectionLabel}>
@@ -435,6 +574,30 @@ const styles = StyleSheet.create({
   },
   title: { ...theme.typography.header, color: theme.colors.primaryDark },
   subtitle: { ...theme.typography.caption, marginTop: theme.spacing.xs },
+  feedbackBox: {
+    borderRadius: 10,
+    paddingVertical: theme.spacing.s,
+    paddingHorizontal: theme.spacing.m,
+    marginBottom: theme.spacing.m,
+    borderWidth: 1,
+  },
+  feedbackSuccess: {
+    backgroundColor: "#ECFDF5",
+    borderColor: "#86EFAC",
+  },
+  feedbackError: {
+    backgroundColor: "#FEF2F2",
+    borderColor: "#FCA5A5",
+  },
+  feedbackInfo: {
+    backgroundColor: "#EFF6FF",
+    borderColor: "#93C5FD",
+  },
+  feedbackText: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: theme.colors.text,
+  },
 
   planSection: {
     backgroundColor: theme.colors.card,
